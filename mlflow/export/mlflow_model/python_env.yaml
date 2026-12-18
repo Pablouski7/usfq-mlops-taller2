@@ -1,6 +1,6 @@
-python: 3.12.16
+python: 3.12.14
 build_dependencies:
-- pip==25.0.1
+- pip
 - setuptools
 - wheel
 dependencies:

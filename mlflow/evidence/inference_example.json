@@ -1,98 +1,114 @@
 {
   "model_uri": "models:/afectacion-vial-canton-semana@candidate",
+  "model_version": "1",
   "semana": "2026-08-31",
   "cantones": [
     {
       "canton": "Quito",
       "provincia": "PICHINCHA",
       "semana_inicio": "2026-08-31",
-      "prob_afectacion_vial": 0.09495826202096129,
+      "prob_afectacion_vial": 0.11637958321617337,
+      "prob_raw": 0.11746131668311115,
       "afectacion_semana_previa": 0,
-      "tasa_hist": 0.622
+      "tasa_hist_hier": 0.61
     },
     {
       "canton": "Cuenca",
       "provincia": "AZUAY",
       "semana_inicio": "2026-08-31",
-      "prob_afectacion_vial": 0.12576715849850897,
+      "prob_afectacion_vial": 0.11740493209442966,
+      "prob_raw": 0.11844611931450005,
       "afectacion_semana_previa": 0,
-      "tasa_hist": 0.446
+      "tasa_hist_hier": 0.435
     },
     {
       "canton": "Loja",
       "provincia": "LOJA",
       "semana_inicio": "2026-08-31",
-      "prob_afectacion_vial": 0.07500437628001726,
+      "prob_afectacion_vial": 0.05780186495731253,
+      "prob_raw": 0.06038233905141412,
       "afectacion_semana_previa": 0,
-      "tasa_hist": 0.38
+      "tasa_hist_hier": 0.373
     },
     {
       "canton": "Esmeraldas",
       "provincia": "ESMERALDAS",
       "semana_inicio": "2026-08-31",
-      "prob_afectacion_vial": 0.060454019041910625,
+      "prob_afectacion_vial": 0.06315673032530437,
+      "prob_raw": 0.06568675896519012,
       "afectacion_semana_previa": 0,
-      "tasa_hist": 0.149
+      "tasa_hist_hier": 0.144
     },
     {
       "canton": "Guayaquil",
       "provincia": "GUAYAS",
       "semana_inicio": "2026-08-31",
-      "prob_afectacion_vial": 0.00885708450865177,
+      "prob_afectacion_vial": 0.0025922301946540347,
+      "prob_raw": 0.0031490450982518594,
       "afectacion_semana_previa": 0,
-      "tasa_hist": 0.029
+      "tasa_hist_hier": 0.022
     }
   ],
   "top10_semana_siguiente": [
     {
-      "canton": "Pastaza",
-      "provincia": "PASTAZA",
-      "p": 0.2164
-    },
-    {
       "canton": "Quijos",
       "provincia": "NAPO",
-      "p": 0.2056
+      "p": 0.189,
+      "p_raw": 0.1865
     },
     {
-      "canton": "Cotacachi",
-      "provincia": "IMBABURA",
-      "p": 0.1873
-    },
-    {
-      "canton": "Guaranda",
-      "provincia": "BOLÍVAR",
-      "p": 0.1853
-    },
-    {
-      "canton": "Limon Indanza",
-      "provincia": "MORONA SANTIAGO",
-      "p": 0.1741
-    },
-    {
-      "canton": "Cuenca",
-      "provincia": "AZUAY",
-      "p": 0.1258
+      "canton": "Pastaza",
+      "provincia": "PASTAZA",
+      "p": 0.1872,
+      "p_raw": 0.1848
     },
     {
       "canton": "Morona",
       "provincia": "MORONA SANTIAGO",
-      "p": 0.1184
+      "p": 0.1663,
+      "p_raw": 0.1651
     },
     {
       "canton": "El Chaco",
       "provincia": "NAPO",
-      "p": 0.1177
+      "p": 0.1623,
+      "p_raw": 0.1613
     },
     {
-      "canton": "Mira",
-      "provincia": "CARCHI",
-      "p": 0.0951
+      "canton": "Limon Indanza",
+      "provincia": "MORONA SANTIAGO",
+      "p": 0.1595,
+      "p_raw": 0.1586
+    },
+    {
+      "canton": "Guaranda",
+      "provincia": "BOLÍVAR",
+      "p": 0.1234,
+      "p_raw": 0.1242
+    },
+    {
+      "canton": "Cuenca",
+      "provincia": "AZUAY",
+      "p": 0.1174,
+      "p_raw": 0.1184
     },
     {
       "canton": "Quito",
       "provincia": "PICHINCHA",
-      "p": 0.095
+      "p": 0.1164,
+      "p_raw": 0.1175
+    },
+    {
+      "canton": "Mera",
+      "provincia": "PASTAZA",
+      "p": 0.0944,
+      "p_raw": 0.0963
+    },
+    {
+      "canton": "Archidona",
+      "provincia": "NAPO",
+      "p": 0.0889,
+      "p_raw": 0.0909
     }
   ]
 }

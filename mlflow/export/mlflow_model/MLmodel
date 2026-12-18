@@ -1,4 +1,4 @@
-artifact_path: mlflow-artifacts:/1/models/m-574daa99b4f14217815952eafcb428f3/artifacts
+artifact_path: mlflow-artifacts:/1/models/m-96abb67782834f4bbb6dabd0347eacb2/artifacts
 flavors:
   python_function:
     env:
@@ -7,7 +7,7 @@ flavors:
     loader_module: mlflow.sklearn
     model_path: model.skops
     predict_fn: predict_proba
-    python_version: 3.12.16
+    python_version: 3.12.14
   sklearn:
     code: null
     pickled_model: model.skops
@@ -16,13 +16,14 @@ flavors:
     skops_trusted_types:
     - numpy.dtype
     - sklearn.ensemble._hist_gradient_boosting.predictor.TreePredictor
+    - sklearn.utils._bunch.Bunch
 is_signature_from_type_hint: false
 mlflow_version: 3.18.0
-model_id: m-574daa99b4f14217815952eafcb428f3
-model_size_bytes: 992573
-model_uuid: m-574daa99b4f14217815952eafcb428f3
+model_id: m-96abb67782834f4bbb6dabd0347eacb2
+model_size_bytes: 3346697
+model_uuid: m-96abb67782834f4bbb6dabd0347eacb2
 prompts: null
-run_id: 41ce5e2301ed4410bac0cd374bcfa254
+run_id: 78aee2dab9374a2985facd0627a1451e
 saved_input_example_info:
   artifact_path: input_example.json
   pandas_orient: split
@@ -49,9 +50,35 @@ signature:
     {"type": "double", "name": "rain_acc4", "required": false}, {"type": "double",
     "name": "lon_c", "required": true}, {"type": "double", "name": "lat_c", "required":
     true}, {"type": "string", "name": "region", "required": true}, {"type": "string",
-    "name": "provincia", "required": true}]'
+    "name": "provincia", "required": true}, {"type": "double", "name": "tasa_hist_hier",
+    "required": true}, {"type": "double", "name": "prov_rate_hist", "required": true},
+    {"type": "double", "name": "morf_nov_sum4", "required": false}, {"type": "double",
+    "name": "inc_sum4", "required": false}, {"type": "double", "name": "restr_sum4",
+    "required": false}, {"type": "double", "name": "y_ewm4", "required": false}, {"type":
+    "double", "name": "log_weeks_since_y", "required": true}, {"type": "double", "name":
+    "prov_y_lag1_loo", "required": false}, {"type": "double", "name": "prov_y_rate4_loo",
+    "required": false}, {"type": "double", "name": "prov_rain_lag1_loo", "required":
+    false}, {"type": "double", "name": "reg_y_rate4", "required": false}, {"type":
+    "double", "name": "nat_y_rate4", "required": false}, {"type": "double", "name":
+    "knn5_y_lag1", "required": true}, {"type": "double", "name": "knn5_y_rate4", "required":
+    true}, {"type": "double", "name": "knn5_tasa_hier", "required": true}, {"type":
+    "double", "name": "knn5_rain_lag1", "required": true}, {"type": "double", "name":
+    "rain_lag1_fix", "required": true}, {"type": "double", "name": "rainmax_lag1_fix",
+    "required": true}, {"type": "double", "name": "rain_acc2_fix", "required": true},
+    {"type": "double", "name": "rain_acc4_fix", "required": true}, {"type": "double",
+    "name": "rain_anom_ratio", "required": true}, {"type": "double", "name": "rain_acc4_ratio",
+    "required": true}, {"type": "double", "name": "rain_log1p_lag1", "required": true},
+    {"type": "double", "name": "rain_log1p_acc4", "required": true}, {"type": "double",
+    "name": "amazonia_f_sin1", "required": true}, {"type": "double", "name": "amazonia_f_cos1",
+    "required": true}, {"type": "double", "name": "sierra_f_sin1", "required": true},
+    {"type": "double", "name": "sierra_f_cos1", "required": true}, {"type": "double",
+    "name": "costa_f_sin1", "required": true}, {"type": "double", "name": "costa_f_cos1",
+    "required": true}, {"type": "double", "name": "y_ewm12", "required": false}, {"type":
+    "double", "name": "y_rate4", "required": false}, {"type": "double", "name": "y_rate12",
+    "required": false}, {"type": "double", "name": "vial_ewm4", "required": false},
+    {"type": "double", "name": "logit_tasa_hier", "required": true}]'
   outputs: '[{"type": "tensor", "tensor-spec": {"dtype": "float64", "shape": [-1,
     2]}}]'
   params: null
 type_hint_from_example: false
-utc_time_created: '2026-12-06 05:00:18.769242'
+utc_time_created: '2026-12-18 04:06:17.472886'
