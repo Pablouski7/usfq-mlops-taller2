@@ -151,11 +151,13 @@
   },
   "gold": {
     "archivo": "panel_canton_semana_20261205.csv",
-    "sha256": "fc17a7b5e10bb65d5f75e2bd3fd1cd7be9636489b11c5e38dbab9b927224a5a4",
+    "sha256": "d44c721adb8ef57c711a46a250d1a20ca2bab1960002a4558d66cd0d855f2f23",
     "filas": 19360,
     "cantones": 220,
     "objetivo": "y_afectacion",
     "definicion_objetivo": "1 si en la semana ISO t hay >=1 evento SGR con categoría de vía o >=1 evento MIT en el cantón; 0 = sin registro en estas fuentes (no equivale a 'sin afectación')",
+    "n_features_blend": 64,
+    "faltantes_futuro_blend": {},
     "duplicados_canton_semana": 0,
     "particiones": {
       "test": {
@@ -192,7 +194,20 @@
           "rain_lag1": 1.92,
           "rainmax_lag1": 1.92,
           "rain_acc2": 1.92,
-          "rain_acc4": 1.92
+          "rain_acc4": 1.92,
+          "morf_nov_sum4": 1.92,
+          "inc_sum4": 1.92,
+          "restr_sum4": 1.92,
+          "y_ewm4": 1.92,
+          "prov_y_lag1_loo": 1.92,
+          "prov_y_rate4_loo": 1.92,
+          "prov_rain_lag1_loo": 1.92,
+          "reg_y_rate4": 1.92,
+          "nat_y_rate4": 1.92,
+          "y_ewm12": 1.92,
+          "y_rate4": 1.92,
+          "y_rate12": 1.92,
+          "vial_ewm4": 1.92
         }
       },
       "val": {

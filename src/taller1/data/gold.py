@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 
 from taller1.config import GOLD_PANEL, SILVER_CANTONES, SILVER_MIT, SILVER_RAIN, SILVER_SGR
+from taller1.data.features import add_causal_features
 from taller1.data.geo import region_of
 
 # --- particion por mes del jueves de la semana ISO (asigna cada semana a un unico mes)
@@ -28,6 +29,32 @@ NOWCAST_RAIN = ["rain_t", "rainmax_t"]           # SOLO variante nowcast (no es 
 FEATURES_MAIN = NUM_LAG + NUM_SEASON + NUM_RAIN + NUM_STATIC + CAT
 FEATURES_NORAIN = NUM_LAG + NUM_SEASON + NUM_STATIC + CAT
 FEATURES_NOWCAST = FEATURES_MAIN + NOWCAST_RAIN
+F1_COMPACT = [
+    "tasa_hist_hier", "prov_rate_hist", "morf_nov_sum4", "inc_sum4",
+    "restr_sum4", "y_ewm4", "log_weeks_since_y",
+]
+F2_COMPACT = [
+    "prov_y_lag1_loo", "prov_y_rate4_loo", "prov_rain_lag1_loo",
+    "reg_y_rate4", "nat_y_rate4",
+    "knn5_y_lag1", "knn5_y_rate4", "knn5_tasa_hier", "knn5_rain_lag1",
+]
+F3_COMPACT = [
+    "rain_lag1_fix", "rainmax_lag1_fix", "rain_acc2_fix", "rain_acc4_fix",
+    "rain_anom_ratio", "rain_acc4_ratio", "rain_log1p_lag1", "rain_log1p_acc4",
+    "amazonia_f_sin1", "amazonia_f_cos1", "sierra_f_sin1", "sierra_f_cos1",
+    "costa_f_sin1", "costa_f_cos1",
+]
+FEATURES_F123 = FEATURES_MAIN + F1_COMPACT + F2_COMPACT + F3_COMPACT
+FEATURES_LR_STABLE = [
+    "y_lag1", "y_lag2", "y_ewm4", "y_ewm12", "y_rate4", "y_rate12",
+    "vial_ewm4", "mit_lag1", "morf_nov_sum4", "restr_sum4",
+    "log_weeks_since_y", "logit_tasa_hier", "tasa_hist_hier", "prov_rate_hist",
+    "prov_y_lag1_loo", "prov_y_rate4_loo", "reg_y_rate4", "nat_y_rate4",
+    "knn5_y_lag1", "knn5_y_rate4", "knn5_tasa_hier",
+    "rain_log1p_lag1", "rain_log1p_acc4", "rain_anom_ratio", "rain_acc4_ratio",
+    "lluviosa", "region", "provincia",
+]
+FEATURES_BLEND = list(dict.fromkeys(FEATURES_F123 + FEATURES_LR_STABLE))
 TARGET = "y_afectacion"
 
 
@@ -118,6 +145,7 @@ def build_panel(sgr, mit, rain, cantones, last_week=pd.Timestamp("2026-08-24"), 
     df["lluviosa"] = df["mes"].isin((1, 2, 3, 4, 5)).astype(float)
     df = df.merge(cant[["canton", "provincia", "region", "lon_c", "lat_c"]].reset_index(), on="canton_id", how="left")
     df["particion"] = df["semana"].map(partition_of)
+    df = add_causal_features(df, sgr=sgr, rain=rain, week_start_fn=week_start, target=TARGET, last_week=last_week)
     return df.drop(columns=["vial_cnt", "mit_cnt"])
 
 
