@@ -40,10 +40,17 @@ def main():
         raise SystemExit("El alias no corresponde al artefacto exportado")
     schema = json.loads((a.export / "schema.json").read_text(encoding="utf-8"))
     feats = schema["input_columns"]
-    X = to_float(pd.DataFrame(json.loads((a.export / "input_example.json").read_text(encoding="utf-8"))), feats)
+    pyfunc_model = mlflow.pyfunc.load_model(f"models:/{REGISTERED_MODEL}@{a.alias}")
+    in_schema = pyfunc_model.metadata.get_input_schema()
+    use_f32 = in_schema is not None and any(str(col.type) == "DataType.float" or str(col.type) == "float" for col in in_schema.inputs)
+    X = to_float(
+        pd.DataFrame(json.loads((a.export / "input_example.json").read_text(encoding="utf-8"))),
+        feats,
+        dtype="float32" if use_f32 else "float64",
+    )
 
     expected = mlflow.sklearn.load_model(str(a.export / "mlflow_model")).predict_proba(X)[:, 1]
-    remote = positive_probability(mlflow.pyfunc.load_model(f"models:/{REGISTERED_MODEL}@{a.alias}").predict(X))
+    remote = positive_probability(pyfunc_model.predict(X))
     jb_pipe = joblib.load(a.export / "model.joblib")
     jb_pred = jb_pipe.predict_proba(X)[:, 1]
 

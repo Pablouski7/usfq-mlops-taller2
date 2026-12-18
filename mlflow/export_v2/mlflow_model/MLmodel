@@ -1,0 +1,81 @@
+artifact_path: mlflow-artifacts:/2/models/m-b953f7b8db3d4292b1c15f57d3398925/artifacts
+flavors:
+  python_function:
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.sklearn
+    model_path: model.skops
+    predict_fn: predict_proba
+    python_version: 3.12.14
+  sklearn:
+    code: null
+    pickled_model: model.skops
+    serialization_format: skops
+    sklearn_version: 1.7.2
+    skops_trusted_types:
+    - numpy.dtype
+    - sklearn.ensemble._hist_gradient_boosting.predictor.TreePredictor
+    - sklearn.utils._bunch.Bunch
+is_signature_from_type_hint: false
+mlflow_version: 3.18.0
+model_id: m-b953f7b8db3d4292b1c15f57d3398925
+model_size_bytes: 3820541
+model_uuid: m-b953f7b8db3d4292b1c15f57d3398925
+prompts: null
+run_id: 70a4ccd3ed7b461c8128651649b5bb17
+saved_input_example_info:
+  artifact_path: input_example.json
+  pandas_orient: split
+  serving_input_path: serving_input_example.json
+  type: dataframe
+signature:
+  inputs: '[{"type": "float", "name": "y_lag1", "required": false}, {"type": "float",
+    "name": "y_lag2", "required": false}, {"type": "float", "name": "y_lag3", "required":
+    false}, {"type": "float", "name": "y_lag4", "required": false}, {"type": "float",
+    "name": "y_sum4", "required": false}, {"type": "float", "name": "y_sum12", "required":
+    false}, {"type": "float", "name": "vial_sum4", "required": false}, {"type": "float",
+    "name": "vial_sum12", "required": false}, {"type": "float", "name": "nov_lag1",
+    "required": false}, {"type": "float", "name": "nov_sum4", "required": false},
+    {"type": "float", "name": "nov_sum12", "required": false}, {"type": "float", "name":
+    "tasa_hist", "required": true}, {"type": "float", "name": "hist_sem", "required":
+    true}, {"type": "float", "name": "mes_sin", "required": true}, {"type": "float",
+    "name": "mes_cos", "required": true}, {"type": "float", "name": "sem_sin", "required":
+    true}, {"type": "float", "name": "sem_cos", "required": true}, {"type": "float",
+    "name": "lluviosa", "required": true}, {"type": "float", "name": "rain_lag1",
+    "required": false}, {"type": "float", "name": "rainmax_lag1", "required": false},
+    {"type": "float", "name": "rain_acc2", "required": false}, {"type": "float", "name":
+    "rain_acc4", "required": false}, {"type": "float", "name": "lon_c", "required":
+    true}, {"type": "float", "name": "lat_c", "required": true}, {"type": "string",
+    "name": "region", "required": true}, {"type": "string", "name": "provincia", "required":
+    true}, {"type": "float", "name": "tasa_hist_hier", "required": true}, {"type":
+    "float", "name": "prov_rate_hist", "required": true}, {"type": "float", "name":
+    "morf_nov_sum4", "required": false}, {"type": "float", "name": "inc_sum4", "required":
+    false}, {"type": "float", "name": "restr_sum4", "required": false}, {"type": "float",
+    "name": "y_ewm4", "required": false}, {"type": "float", "name": "log_weeks_since_y",
+    "required": true}, {"type": "float", "name": "prov_y_lag1_loo", "required": false},
+    {"type": "float", "name": "prov_y_rate4_loo", "required": false}, {"type": "float",
+    "name": "prov_rain_lag1_loo", "required": false}, {"type": "float", "name": "reg_y_rate4",
+    "required": false}, {"type": "float", "name": "nat_y_rate4", "required": false},
+    {"type": "float", "name": "knn5_y_lag1", "required": true}, {"type": "float",
+    "name": "knn5_y_rate4", "required": true}, {"type": "float", "name": "knn5_tasa_hier",
+    "required": true}, {"type": "float", "name": "knn5_rain_lag1", "required": true},
+    {"type": "float", "name": "rain_lag1_fix", "required": true}, {"type": "float",
+    "name": "rainmax_lag1_fix", "required": true}, {"type": "float", "name": "rain_acc2_fix",
+    "required": true}, {"type": "float", "name": "rain_acc4_fix", "required": true},
+    {"type": "float", "name": "rain_anom_ratio", "required": true}, {"type": "float",
+    "name": "rain_acc4_ratio", "required": true}, {"type": "float", "name": "rain_log1p_lag1",
+    "required": true}, {"type": "float", "name": "rain_log1p_acc4", "required": true},
+    {"type": "float", "name": "amazonia_f_sin1", "required": true}, {"type": "float",
+    "name": "amazonia_f_cos1", "required": true}, {"type": "float", "name": "sierra_f_sin1",
+    "required": true}, {"type": "float", "name": "sierra_f_cos1", "required": true},
+    {"type": "float", "name": "costa_f_sin1", "required": true}, {"type": "float",
+    "name": "costa_f_cos1", "required": true}, {"type": "float", "name": "y_ewm12",
+    "required": false}, {"type": "float", "name": "y_rate4", "required": false}, {"type":
+    "float", "name": "y_rate12", "required": false}, {"type": "float", "name": "vial_ewm4",
+    "required": false}, {"type": "float", "name": "logit_tasa_hier", "required": true}]'
+  outputs: '[{"type": "tensor", "tensor-spec": {"dtype": "float64", "shape": [-1,
+    2]}}]'
+  params: null
+type_hint_from_example: false
+utc_time_created: '2026-12-18 17:03:42.516211'

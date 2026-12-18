@@ -1,4 +1,4 @@
-"""Esquemas Pydantic v2 estrictos para los 64 atributos del modelo seleccionado."""
+"""Esquemas Pydantic v2 estrictos para los 61 atributos del modelo v2 (SGR-only, sin MIT)."""
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -15,9 +15,6 @@ class PanelFeaturesInput(BaseModel):
     y_sum12: float | None = Field(ge=0.0)
     vial_sum4: float | None = Field(ge=0.0)
     vial_sum12: float | None = Field(ge=0.0)
-    mit_lag1: float | None = Field(ge=0.0)
-    mit_sum4: float | None = Field(ge=0.0)
-    mit_sum12: float | None = Field(ge=0.0)
     nov_lag1: float | None = Field(ge=0.0)
     nov_sum4: float | None = Field(ge=0.0)
     nov_sum12: float | None = Field(ge=0.0)

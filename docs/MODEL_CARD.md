@@ -6,22 +6,26 @@
   - **Usos excluidos:** ejercicio académico de MLOps; no es una herramienta operativa de alerta temprana, no sustituye criterios técnicos de ingeniería ni debe usarse para despacho automático de recursos, decisiones de emergencia o cierres viales reales.
 
 - **Versión Registry, run, commit, hash del dataset y del modelo:**
-  - **Modelo registrado en MLflow:** `afectacion-vial-canton-semana`, versión `1`, alias `candidate`.
-  - **Run de evaluación única (`final-test-once`):** `78aee2dab9374a2985facd0627a1451e` (`final-finalista-blend-trial027`).
-  - **Run de selección en CV (`finalist`):** `4ec6a82bbd6044d4aae4e9d386ded2f1` (`finalista-blend-trial027`, familia `blend`: `VotingClassifier` suave `0.4833 HGB + 0.5167 LogReg` + calibración temporal de Platt `a=1.04936425`, `b=0.08907567`, `calib_frac=0.25`).
-  - **Commit de código en el manifiesto (`release/manifest.json`):** `496bd3fc186a62e8c10f636435e1f0ec9af0cbd0`.
-  - **Hashes SHA-256 verificados:**
-    - `gold` (`data/gold/panel_canton_semana_20261205.csv`): `d44c721adb8ef57c711a46a250d1a20ca2bab1960002a4558d66cd0d855f2f23`
-    - `silver` (`EXPECTED_SILVER_SHA256` intacto): `sgr=669cb1f6...`, `cantones=2b7d5ea4...`, `mit=35e9f9d1...`, `lluvia=fbb41537...`
-    - `release/model.joblib`: `48c4e404964ac9769888d2172ef49a783d05b879a84fbbbbbc6bcafad47289bf`
-    - `release/canton_features_futuro.json`: `4d42994cdb0f4072c96912e8a589a6dda1f290c13666db7e2132476b3383b7ef`
+  - **Modelo registrado en MLflow (`afectacion-vial-canton-semana`):**
+    - **`v1` `@candidate`** (se mantiene intacto en Registry): `run_id` `78aee2dab9374a2985facd0627a1451e` (`finalista-blend-trial027`, `64` features SGR+MIT sobre `2025-01..2026-04`).
+    - **`v2` `@challenger`** (empaquetado en `release/` en la rama `feat/historico-2010-2023`): `run_id` `70a4ccd3ed7b461c8128651649b5bb17` (`final-hist-finalista-blend-trial007`, tags `data=sgr_hist_2010_2023`, `label=y_vial_sgr`).
+  - **Run de selección en CV anual (`finalist` `v2`):** `1a15991cf427456b83be1f2e61181c24` (`finalista-blend-trial007`, familia `blend`: `VotingClassifier` suave `0.4739 HGB + 0.5261 LogReg` + calibración temporal de Platt `a=0.99171672`, `b=-0.11300299`, `calib_frac=0.25`, ajustado en `train+val` `2010–2021`).
+  - **Commit de código en el manifiesto (`release/manifest.json` para `v2`):** `58ef131c2e4398ff29f994f0957f846896997aeb`.
+  - **Hashes SHA-256 verificados (`v2`):**
+    - `gold` histórico (`data/gold/panel_hist_2010_2023.csv`): `249a32dac0a4109f3d4048e3a73c71445421aea5a836b0fb2778931fa1819de3`
+    - `gold` externo (`data/gold/panel_ext_2025_2026_sgr.csv`): `10333c5b031dbbb71de2f87ac42c3036cc69ccaa59290de2d4e0b397e6ce6e96`
+    - `silver` histórico: `sgr=f78eba6d...`, `cantones=dc24ff68...`, `lluvia=74b95ec8...` (`EXPECTED_SILVER_SHA256` de `v1` también intacto)
+    - `release/model.joblib` (`v2`): `3dbd8a9a1ffa63d4eedf5b4f173c8ef77971e0581e6220c29a69307e8369192d`
+    - `release/canton_features_futuro.json` (`v2`, `2026-08-31`, `221` cantones): `c543d8731663cace8f6da974144e7a7961d6bc0fb47574e5b8e6a656002ff744`
 
 - **Datos: origen, permisos, retención, población y limitaciones:**
-  - **Origen:** snapshot congelado al `2026-12-05` con cuatro fuentes: SGR (`EVENT_ADV_HOST`, `11810` eventos), MIT (Eventos Adversos de la Red Vial Estatal, `487` eventos saneados, `315` en ventana y geocodificados), Open-Meteo Historical API / ERA5 (`20384` registros semanales) y geoBoundaries ECU ADM2 (`224` cantones).
-  - **Permisos y licencias:** Open-Meteo (`CC BY 4.0`) y geoBoundaries (`CC BY 3.0 IGO`) tienen licencia abierta. SGR y MIT no declaran licencia explícita en sus metadatos; el repositorio **no redistribuye datos crudos en Git** y versiona `data/` y `mlflow/tracking/` mediante DVC en un remoto privado.
-  - **Privacidad y retención:** se excluyó el JSON crudo del MIT (que contiene nombres de personas, cuentas de usuario y observaciones de texto libre) mediante `FORBIDDEN_COLUMNS` (`src/taller1/config.py`). Solo se conservan columnas técnicas y agregados semanales por cantón (`release/canton_features_futuro.json` contiene únicamente features agregadas cantonales de `2026-08-31`).
-  - **Población:** `220` cantones activos en `train` × `88` semanas ISO (`19360` filas totales: `train=11440`, `val=3960`, `test=3740`, `futuro=220`).
-  - **Limitaciones:** (1) `y=0` indica ausencia de registro en SGR/MIT, no ausencia física de afectación vial (subregistro); (2) los snapshots retrospectivos no modelan retrasos de publicación (*as-of*); (3) la fuente del MIT es mutable en su origen; (4) los datos ERA5 tienen rezago de ~5 días en operación real; (5) en `2026-07..08` hubo un pico extremo de incendios forestales (`99.4 %` de los eventos SGR) con caída casi total de eventos viales SGR registrados.
+  - **Origen:**
+    - **`v1` (`2025–2026`):** snapshot `2026-12-05` con SGR (`EVENT_ADV_HOST`, `11810` eventos `2025-01-01..2026-09-01`), MIT (`487` saneados, `315` geocodificados), Open-Meteo ERA5 y geoBoundaries ADM2.
+    - **`v2` (`2010–2023`, Fase M3):** Excel público SGR Nextcloud (`Base_Eventos_2010_2023.xlsx`, `66046` filas crudas → `63594` únicas tras eliminar `2452` duplicados exactos, `0` IDs repetidos, `99.76 %` por join espacial + `0.24 %` por `cod_canton_declarado`, `0 %` perdido) y Open-Meteo ERA5 `2009–2023` (`45/45` lotes).
+  - **Permisos y licencias:** Open-Meteo (`CC BY 4.0`) y geoBoundaries (`CC BY 3.0 IGO`) tienen licencia abierta. Ni el servicio `EVENT_ADV_HOST` de la SGR, ni el archivo Nextcloud `Base_Eventos_2010_2023.xlsx` de la SGR, ni la capa del MIT declaran licencia explícita en sus metadatos (uso público bajo LOTAIP 2023, que no constituye una licencia); el repositorio **no redistribuye datos crudos en Git** y versiona `data/` y `mlflow/tracking/` mediante DVC.
+  - **Privacidad y retención:** se excluyó el JSON crudo del MIT (`FORBIDDEN_COLUMNS`) y en la base histórica SGR se eliminan la descripción de texto libre y campos locales antes de generar `silver`; `release/canton_features_futuro.json` contiene únicamente features agregadas cantonales de `2026-08-31`.
+  - **Población:** en `v2`, `221` cantones oficiales × `730` semanas ISO (`161330` filas: `train 2010–2019 = 115141`, `val 2020–2021 = 23205`, `test ciego 2022–2023 = 22984`) más panel externo `2025–2026` (`19448` filas: `87` semanas de test externo + `221` filas `futuro` al `2026-08-31`).
+  - **Limitaciones:** (1) `y=0` indica ausencia de registro en SGR/MIT, no ausencia física de afectación vial; (2) **hueco de `2024`**: ninguna fuente cubre 2024, por lo que `2025–2026` parte con historia propia desde `2024-12-30` sin cruzar 2024; (3) **cambios de registro**: saltos de cobertura en `2012` (`1575 → 3653` únicos) y `2023` (`5430 → 9064`), además de incendios forestales en `2026-07..08`; (4) **diferencia de definición**: en `2010–2023` `y_vial_sgr` usa `(m_vias_afectadas > 0) | cat_via_orden | via_alterna_informada` (porque `CATEGORIA DE VIA` venía en `0` en >5 700 registros con metros > 0) y no incluye MIT (inexistente antes de 2025), mientras en `2025–2026` `categoriadelavia.notna()` concuerda al 100 % con esa fórmula; (5) **cantones posteriores a 2010**: `La Concordia` está homologado a `2302` desde 2010, las 3 Zonas No Delimitadas pasan por `cod_canton_declarado`, y `Sevilla Don Bosco` (creado en 2024) cae dentro de `Morona`.
 
 - **Métricas de validación CV (`train+val`, 4 folds temporales) y test reservado:**
   El candidato se seleccionó **exclusivamente** por CV temporal de 4 folds sobre `train+val` usando el criterio de diferencia pareada por fold (`delta_ap_mean=0.0116 > umbral_empate=0.0051`, sin empate):
@@ -56,7 +60,13 @@
   **Experimentos estacionales M2 y estado del test ciego (`mlflow/evidence/m2_experiments.csv`, `mlflow/evidence/m2_decision.json`, `mlflow/evidence/blind_fetch_log.json`):**
   - *Nota metodológica honesta:* las variantes estacionales (Platt por estación, exclusión de incendios en `nov_*`, interacciones estación/lluvia × región en `LogReg` y pesos estacionales) se motivaron al observar la descalibración en época seca del `test` viejo, pero se evaluaron **exclusivamente** en CV temporal de `train+val` con la regla pareada.
   - Ninguna variante superó a `v1` bajo el criterio pareado (`07_iii_lr_estacion_x_region` obtuvo `delta=+0.0011 ± 0.0012`, por debajo de `1.0 × std_diff`), y se verificó que `0/3159` eventos viales SGR en `silver` son incendios forestales. Por tanto, `v1` permanece congelado como `@candidate`.
-  - El intento de evaluación en ventana ciega (`2026-09`..`2026-12`) quedó **BLOQUEADO** tras 14 reintentos fallidos por *timeout* TCP contra `sgrportal.gestionderiesgos.gob.ec` durante 3 h (`2026-12-18 01:53–04:53 ECT`), habiéndose descargado MIT (`95` filas saneadas) y Open-Meteo (`45` lotes hasta `2026-12-17`). No se sustituyó la etiqueta por solo MIT; cuando SGR responda, la evaluación única se ejecuta mediante `scripts/fetch_blind_window.py` y `scripts/eval_blind_window.py` (con `blind_test.lock`).
+  - El intento de evaluación en ventana ciega septiembre–diciembre 2026 quedó **NO DISPONIBLE**: por un lado, la descarga de `EVENT_ADV_HOST` del `2026-12-05` ya mostraba que la capa solo contenía eventos entre `2025-01-01` y `2026-09-01` (con un único evento en septiembre); por otro, desde el `2026-12-18` `sgrportal.gestionderiesgos.gob.ec` falló por *timeout* TCP en 14 reintentos durante 3 h (`01:53–04:53 ECT`). No se sustituyó la etiqueta por solo MIT.
+
+- **Evaluación Fase M3 (`v2` `@challenger`, SGR `2010–2023` + test externo `2025–2026` SGR-only):**
+  - **CV temporal anual (`2016..2021`, 6 folds sobre `2010–2021`):** `finalista-blend-trial007` obtuvo `CV-AP = 0.3675 ± 0.0488`, `CV ROC-AUC = 0.8729`, `CV LogLoss = 0.1729`, `CV Brier = 0.0486`, `OOF O/E = 0.9298`, `OOF slope = 0.9548`, `OOF ECE = 0.0072` (frente a `climatologia` `0.2790` y `persistencia` `0.1378`; desempate por menor `model_size_mb` frente a `finalista-rf-trial000` `4.27 MB` vs `31.37 MB`).
+  - **Test ciego real (`2022–2023`, `hist_test.lock`, `22984` filas, `1525` positivos, `prev=0.0664`):** `AP = 0.3627` (IC 95 % `[0.3284, 0.3965]`), `ROC-AUC = 0.8520`, `Brier = 0.0511`, `LogLoss = 0.1846`, `O/E = 1.0812`, `slope = 0.9682`, `ECE = 0.0055`, `precision@10 = 0.3663` (frente a Climatología `AP = 0.2694`, Persistencia `AP = 0.1320`). Desglose por año: `2022` `AP=0.3950`, `O/E=0.9725`; `2023` `AP=0.3398`, `O/E=1.1777`. Desglose por estación: `lluviosa` `AP=0.4072`, `O/E=1.1111`; `seca` `AP=0.2642`, `O/E=1.0258`.
+  - **Test externo (`2025–2026` SGR-only, `ext_test.lock`, `19227` filas, `1537` positivos, `prev=0.0799`):** `AP = 0.4263` (IC 95 % `[0.3724, 0.4786]`), `ROC-AUC = 0.8626`, `Brier = 0.0577`, `LogLoss = 0.2026`, `O/E = 0.9388`, `slope = 1.0135`, `ECE = 0.0061`, `precision@10 = 0.3908` (`2025`: `AP=0.4316`, `O/E=0.9696`; `2026`: `AP=0.4197`, `O/E=0.8941`).
+  - **Comparación directa `v2` vs `v1` (mismo periodo `2026-05-04..2026-08-24` y misma etiqueta SGR-only, sin reentrenar `v1`, `3740` filas, `93` positivos):** `v2 @challenger` logra `AP = 0.2359` (`p@10 = 0.1941`, `AUC = 0.8709`) frente a `v1 @candidate` `AP = 0.2313` (`p@10 = 0.1824`, `AUC = 0.8754`). *Nota:* en sus tests propios respectivos (`v1` sobre SGR+MIT `2026-05..08`, `AP=0.2298`; `v2` sobre SGR-only `2022–2023`, `AP=0.3627`), no son comparables directamente por diferencia de etiqueta, universo temporal y prevalencia.
 
 - **Riesgos de sesgo, privacidad y errores de decisión:**
   - **Sesgo de registro y geocodificación:** 396 registros SGR presentan discrepancia entre nombre reportado y polígono, y 2 registros (`OLMEDO`) quedan sin emparejar; 13 eventos MIT carecen de coordenadas. Los cantones rurales con menor reporte en SGR/MIT pueden aparecer artificialmente con riesgo bajo.
@@ -65,9 +75,9 @@
   - **Errores de decisión:** los falsos negativos pueden omitir vigilancia en cantones con eventos no reportados a tiempo; los falsos positivos desperdician inspección preventiva. Por ello la salida debe usarse como ranking indicativo (`p@10`) y no como umbral binario automático.
 
 - **Contrato de entrada y salida (`app/main.py`, `app/schemas.py`):**
-  - `GET /health`: devuelve `status`, `registered_model`, `model_version`, `model_sha256` y `n_features` (`64`).
-  - `POST /predict`: valida estrictamente las `64` columnas (`PanelFeaturesInput`, `extra="forbid"`, `allow_inf_nan=False`, cotas físicas en tasas `[0, 1]`, trigonométricas `[-1, 1]`, coordenadas de Ecuador y conteos `>= 0`) y devuelve `afectacion_predicha`, `probability` (calibrada con Platt), `probability_raw`, `calibrated`, `model_version` y `run_id`.
-  - `POST /predict/canton`: recibe exactamente uno de `canton` o `canton_id`, consulta `release/canton_features_futuro.json` (verificado por SHA-256 al arrancar; HTTP `404` si no existe) y devuelve la predicción más metadatos del cantón y semana (`2026-08-31`).
+  - `GET /health`: devuelve `status`, `registered_model`, `model_version` (`"2"`), `model_sha256` y `n_features` (`61`).
+  - `POST /predict`: valida estrictamente las `61` columnas SGR-only (`PanelFeaturesInput`, `extra="forbid"`, `allow_inf_nan=False`, cotas físicas en tasas `[0, 1]`, trigonométricas `[-1, 1]`, coordenadas de Ecuador y conteos `>= 0`) y devuelve `afectacion_predicha`, `probability` (calibrada con Platt), `probability_raw`, `calibrated`, `model_version` y `run_id`.
+  - `POST /predict/canton`: recibe exactamente uno de `canton` o `canton_id`, consulta `release/canton_features_futuro.json` (`221` cantones, verificado por SHA-256 al arrancar; HTTP `404` si no existe) y devuelve la predicción más metadatos del cantón y semana (`2026-08-31`).
 
 - **Dependencias y entorno:**
   - **Servicio (`requirements-serve.txt`, imagen `python:3.12-slim`):** `fastapi==0.168.3`, `uvicorn==0.58.0`, `pydantic==2.14.4`, `scikit-learn==1.7.2`, `numpy==2.4.4`, `pandas==2.3.3`, `scipy==1.18.1`, `joblib==1.6.0` (sin `mlflow`, `pytest`, `optuna` ni `taller1` en el contenedor).
@@ -78,6 +88,6 @@
   - **Rollback:** revertir al commit previo en Git (`git checkout <sha>`), recuperar artefactos de datos/tracking (`dvc checkout`) y reasignar el alias `@candidate` en MLflow o reconstruir el release desde la versión anterior del Model Registry.
   - **Revisión:** reentrenamiento y recalibración periódica cuando se incorporen datos reales posteriores a `2026-08-31` para obtener una evaluación verdaderamente ciega.
 
-- **Estado:** **candidato** (`alias: candidate`). Se justifica mantenerlo como candidato y no promoverlo a producción sin evaluación ciega adicional debido a: (1) carácter no ciego del periodo `test` (`2026-05..2026-08`), (2) `O/E = 0.5827` en época seca extrema pese a la mejora frente a `HGB` base, y (3) alcance exclusivamente académico del proyecto.
+- **Estado:** `v1` permanece como **`candidate`** en `main`; `v2` queda registrado como **`challenger`** (`alias: challenger`) en la rama `feat/historico-2010-2023` tras superar la evaluación ciega multianual (`2022–2023`, `AP = 0.3627`, `O/E = 1.0812`, `ECE = 0.0055`) y el test externo `2025–2026` (`AP = 0.4263`, `O/E = 0.9388`). La promoción de `v2` a `@candidate` queda sujeta a revisión del mantenedor. Alcance exclusivamente académico del proyecto.
 
 No afirmar cumplimiento legal solo por tener esta ficha. Revisar requisitos institucionales y aplicables al caso.

@@ -36,7 +36,8 @@ def test_health_y_predict_paridad():
         assert hb["status"] == "ok"
         assert hb["model_version"] == manifest["model_version"]
         assert hb["model_sha256"] == manifest["model_sha256"]
-        assert hb["n_features"] == 64
+        assert hb["n_features"] == 61
+        assert hb["n_features"] == len(manifest["input_columns"])
 
         for sample in examples:
             r = client.post("/predict", json=sample)
@@ -90,6 +91,11 @@ def test_predict_canton_valido_invalido_y_404():
         r_direct = client.post("/predict", json=quito["features"])
         assert r_direct.status_code == 200
         assert abs(r_direct.json()["probability"] - b_name["probability"]) <= 1e-12
+
+        r_isabela = client.post("/predict/canton", json={"canton": "Isabela"})
+        assert r_isabela.status_code == 200
+        assert r_isabela.json()["region"] == "insular"
+        assert r_isabela.json()["semana"] == "2026-08-31"
 
         assert client.post("/predict/canton", json={"canton": "CantonInexistente"}).status_code == 404
         assert client.post("/predict/canton", json={}).status_code == 422

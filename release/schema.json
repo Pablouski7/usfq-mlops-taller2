@@ -8,9 +8,6 @@
     "y_sum12",
     "vial_sum4",
     "vial_sum12",
-    "mit_lag1",
-    "mit_sum4",
-    "mit_sum12",
     "nov_lag1",
     "nov_sum4",
     "nov_sum12",
@@ -65,7 +62,7 @@
     "vial_ewm4",
     "logit_tasa_hier"
   ],
-  "n_features": 64,
+  "n_features": 61,
   "columns": {
     "y_lag1": {
       "dtype": "float64",
@@ -113,63 +110,42 @@
       "dtype": "float64",
       "nullable": true,
       "min_fit": 0.0,
-      "max_fit": 70.0,
+      "max_fit": 59.0,
       "nota": "nulos se imputan con la mediana de fit"
     },
     "vial_sum12": {
       "dtype": "float64",
       "nullable": true,
       "min_fit": 0.0,
-      "max_fit": 157.0,
-      "nota": "nulos se imputan con la mediana de fit"
-    },
-    "mit_lag1": {
-      "dtype": "float64",
-      "nullable": true,
-      "min_fit": 0.0,
-      "max_fit": 25.0,
-      "nota": "nulos se imputan con la mediana de fit"
-    },
-    "mit_sum4": {
-      "dtype": "float64",
-      "nullable": true,
-      "min_fit": 0.0,
-      "max_fit": 27.0,
-      "nota": "nulos se imputan con la mediana de fit"
-    },
-    "mit_sum12": {
-      "dtype": "float64",
-      "nullable": true,
-      "min_fit": 0.0,
-      "max_fit": 28.0,
+      "max_fit": 115.0,
       "nota": "nulos se imputan con la mediana de fit"
     },
     "nov_lag1": {
       "dtype": "float64",
       "nullable": true,
       "min_fit": 0.0,
-      "max_fit": 48.0,
+      "max_fit": 68.0,
       "nota": "nulos se imputan con la mediana de fit"
     },
     "nov_sum4": {
       "dtype": "float64",
       "nullable": true,
       "min_fit": 0.0,
-      "max_fit": 127.0,
+      "max_fit": 242.0,
       "nota": "nulos se imputan con la mediana de fit"
     },
     "nov_sum12": {
       "dtype": "float64",
       "nullable": true,
       "min_fit": 0.0,
-      "max_fit": 282.0,
+      "max_fit": 442.0,
       "nota": "nulos se imputan con la mediana de fit"
     },
     "tasa_hist": {
       "dtype": "float64",
       "nullable": false,
-      "min_fit": 0.00821917808219178,
-      "max_fit": 0.8240000000000001,
+      "min_fit": 0.0009538950715421304,
+      "max_fit": 0.4117834394904459,
       "nota": "nulos se imputan con la mediana de fit"
     },
     "hist_sem": {
@@ -218,34 +194,34 @@
       "dtype": "float64",
       "nullable": true,
       "min_fit": 0.0,
-      "max_fit": 465.7,
+      "max_fit": 951.4,
       "nota": "nulos se imputan con la mediana de fit"
     },
     "rainmax_lag1": {
       "dtype": "float64",
       "nullable": true,
       "min_fit": 0.0,
-      "max_fit": 196.0,
+      "max_fit": 310.4,
       "nota": "nulos se imputan con la mediana de fit"
     },
     "rain_acc2": {
       "dtype": "float64",
       "nullable": true,
       "min_fit": 0.0,
-      "max_fit": 922.0999999999999,
+      "max_fit": 1791.7000000000003,
       "nota": "nulos se imputan con la mediana de fit"
     },
     "rain_acc4": {
       "dtype": "float64",
       "nullable": true,
       "min_fit": 0.0,
-      "max_fit": 1419.3000000000002,
+      "max_fit": 3188.8999999999996,
       "nota": "nulos se imputan con la mediana de fit"
     },
     "lon_c": {
       "dtype": "float64",
       "nullable": false,
-      "min_fit": -90.49607,
+      "min_fit": -91.22355,
       "max_fit": -75.87944,
       "nota": "nulos se imputan con la mediana de fit"
     },
@@ -301,29 +277,29 @@
     "tasa_hist_hier": {
       "dtype": "float64",
       "nullable": false,
-      "min_fit": 0.0001798557725727922,
-      "max_fit": 0.7793430053114088,
+      "min_fit": 4.0437602143361134e-08,
+      "max_fit": 0.40999508784666966,
       "nota": "nulos se imputan con la mediana de fit"
     },
     "prov_rate_hist": {
       "dtype": "float64",
       "nullable": false,
-      "min_fit": 0.0022481971571599027,
-      "max_fit": 0.46899376224442935,
+      "min_fit": 2.1566721143125938e-07,
+      "max_fit": 0.1687637299179578,
       "nota": "nulos se imputan con la mediana de fit"
     },
     "morf_nov_sum4": {
       "dtype": "float64",
       "nullable": true,
       "min_fit": 0.0,
-      "max_fit": 50.0,
+      "max_fit": 95.0,
       "nota": "nulos se imputan con la mediana de fit"
     },
     "inc_sum4": {
       "dtype": "float64",
       "nullable": true,
       "min_fit": 0.0,
-      "max_fit": 118.0,
+      "max_fit": 237.0,
       "nota": "nulos se imputan con la mediana de fit"
     },
     "restr_sum4": {
@@ -337,7 +313,7 @@
       "dtype": "float64",
       "nullable": true,
       "min_fit": 0.0,
-      "max_fit": 1.0,
+      "max_fit": 0.9999910585020644,
       "nota": "nulos se imputan con la mediana de fit"
     },
     "log_weeks_since_y": {
@@ -365,105 +341,105 @@
       "dtype": "float64",
       "nullable": true,
       "min_fit": 0.0,
-      "max_fit": 297.3,
+      "max_fit": 725.8333333333334,
       "nota": "nulos se imputan con la mediana de fit"
     },
     "reg_y_rate4": {
       "dtype": "float64",
       "nullable": true,
       "min_fit": 0.0,
-      "max_fit": 0.4423076923076923,
+      "max_fit": 0.31043956043956045,
       "nota": "nulos se imputan con la mediana de fit"
     },
     "nat_y_rate4": {
       "dtype": "float64",
       "nullable": true,
-      "min_fit": 0.006818181818181818,
-      "max_fit": 0.2840909090909091,
+      "min_fit": 0.0,
+      "max_fit": 0.19909502262443438,
       "nota": "nulos se imputan con la mediana de fit"
     },
     "knn5_y_lag1": {
       "dtype": "float64",
       "nullable": false,
       "min_fit": 0.0,
-      "max_fit": 1.0000000000000002,
+      "max_fit": 1.0,
       "nota": "nulos se imputan con la mediana de fit"
     },
     "knn5_y_rate4": {
       "dtype": "float64",
       "nullable": false,
       "min_fit": 0.0,
-      "max_fit": 0.9181896758487269,
+      "max_fit": 0.8943911273330079,
       "nota": "nulos se imputan con la mediana de fit"
     },
     "knn5_tasa_hier": {
       "dtype": "float64",
       "nullable": false,
-      "min_fit": 0.0004892378536720101,
-      "max_fit": 0.47469322934010827,
+      "min_fit": 4.043760214336113e-08,
+      "max_fit": 0.20402071865951388,
       "nota": "nulos se imputan con la mediana de fit"
     },
     "knn5_rain_lag1": {
       "dtype": "float64",
       "nullable": false,
       "min_fit": 0.0,
-      "max_fit": 326.7047139258205,
+      "max_fit": 728.6808789021964,
       "nota": "nulos se imputan con la mediana de fit"
     },
     "rain_lag1_fix": {
       "dtype": "float64",
       "nullable": false,
       "min_fit": 0.0,
-      "max_fit": 465.7,
+      "max_fit": 951.4,
       "nota": "nulos se imputan con la mediana de fit"
     },
     "rainmax_lag1_fix": {
       "dtype": "float64",
       "nullable": false,
       "min_fit": 0.0,
-      "max_fit": 196.0,
+      "max_fit": 310.4,
       "nota": "nulos se imputan con la mediana de fit"
     },
     "rain_acc2_fix": {
       "dtype": "float64",
       "nullable": false,
       "min_fit": 0.0,
-      "max_fit": 922.0999999999999,
+      "max_fit": 1791.7000000000003,
       "nota": "nulos se imputan con la mediana de fit"
     },
     "rain_acc4_fix": {
       "dtype": "float64",
       "nullable": false,
       "min_fit": 0.0,
-      "max_fit": 1419.3000000000002,
+      "max_fit": 3188.8999999999996,
       "nota": "nulos se imputan con la mediana de fit"
     },
     "rain_anom_ratio": {
       "dtype": "float64",
       "nullable": false,
       "min_fit": 0.0,
-      "max_fit": 7.104714226115978,
+      "max_fit": 20.486577616392168,
       "nota": "nulos se imputan con la mediana de fit"
     },
     "rain_acc4_ratio": {
       "dtype": "float64",
       "nullable": false,
       "min_fit": 0.0,
-      "max_fit": 4.32825759649603,
+      "max_fit": 8.224350857446577,
       "nota": "nulos se imputan con la mediana de fit"
     },
     "rain_log1p_lag1": {
       "dtype": "float64",
       "nullable": false,
       "min_fit": 0.0,
-      "max_fit": 6.14568665295577,
+      "max_fit": 6.858985114612707,
       "nota": "nulos se imputan con la mediana de fit"
     },
     "rain_log1p_acc4": {
       "dtype": "float64",
       "nullable": false,
       "min_fit": 0.0,
-      "max_fit": 7.258623395887082,
+      "max_fit": 8.06774484732515,
       "nota": "nulos se imputan con la mediana de fit"
     },
     "amazonia_f_sin1": {
@@ -512,7 +488,7 @@
       "dtype": "float64",
       "nullable": true,
       "min_fit": 0.0,
-      "max_fit": 1.0,
+      "max_fit": 0.9930920852644031,
       "nota": "nulos se imputan con la mediana de fit"
     },
     "y_rate4": {
@@ -533,20 +509,20 @@
       "dtype": "float64",
       "nullable": true,
       "min_fit": 0.0,
-      "max_fit": 2.843631983196192,
+      "max_fit": 2.7407052984645865,
       "nota": "nulos se imputan con la mediana de fit"
     },
     "logit_tasa_hier": {
       "dtype": "float64",
       "nullable": false,
-      "min_fit": -8.623175419793155,
-      "max_fit": 1.261841828274167,
+      "min_fit": -9.21024036697585,
+      "max_fit": -0.36398568378391655,
       "nota": "nulos se imputan con la mediana de fit"
     }
   },
   "granularidad": "una fila por canton y semana ISO; todos los features usan solo informacion hasta t-1",
   "output": {
-    "prob_afectacion_vial": "float64 en [0,1]: P(>=1 evento SGR con via afectada o evento MIT en la semana t)",
+    "prob_afectacion_vial": "float64 en [0,1]: P(>=1 evento SGR con afectación vial en la semana t)",
     "mlflow_pyfunc": {
       "dtype": "float64",
       "shape": [

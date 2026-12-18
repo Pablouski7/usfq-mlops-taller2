@@ -118,3 +118,17 @@ export PYTHONPATH=src
 python -m taller1.data.bronze verify
 pytest tests/test_bronze.py tests/test_data_layers.py tests/test_gold.py -q
 ```
+
+## 5. Serie histórica SGR 2010–2023 y panel externo SGR-only (`feat/historico-2010-2023`)
+
+Para la Fase M3 (`v2` `@challenger`) se incorporan, versionados igualmente en `data/bronze.dvc`, `data/silver.dvc` y `data/gold.dvc`:
+
+| Capa | Archivo | SHA-256 / descripción |
+|---|---|---|
+| `bronze` | `sgr_hist/Base_Eventos_2010_2023.xlsx` | `0539c7e7e0b1c1101e9da6e52971f21157f733e93a2da3fce406a67004b7a414` (Nextcloud SGR, acceso público sin licencia explícita; descargable con `scripts/fetch_public_sources.py --fetch-sgr-hist`) |
+| `bronze` | `open_meteo_hist/lote_0000.json` … `lote_0220.json` | 45 lotes diarios ERA5 `2009-12-07..2023-12-31` para 221 cantones (`CC BY 4.0`) |
+| `silver` | `sgr_hist_2010_2023.csv` | `f78eba6def19da622c744b30db232c043b8955dc13a62a0f310ebecba656d580` (`63594` eventos únicos, sin texto libre) |
+| `silver` | `cantones_hist_2010_2023.csv` | `dc24ff6836d03a97e956a8a12ff3ad1a2e902bfd87e5d618062ef11db66ee617` (`221` cantones oficiales) |
+| `silver` | `lluvia_semanal_hist_2009_2023.csv` | `74b95ec8195aa087e5fc693ee75287d8a87dd87fce3b5cb3ac08ca5c8aed9665` |
+| `gold` | `panel_hist_2010_2023.csv` | `249a32dac0a4109f3d4048e3a73c71445421aea5a836b0fb2778931fa1819de3` (`161330` filas × `82` cols, `61` features) |
+| `gold` | `panel_ext_2025_2026_sgr.csv` | `10333c5b031dbbb71de2f87ac42c3036cc69ccaa59290de2d4e0b397e6ce6e96` (`19448` filas × `82` cols, sin cruzar 2024) |

@@ -31,7 +31,7 @@ from app.main import app
 from app.schemas import PanelFeaturesInput
 from scripts.prepare_release import verify_release
 
-meta = json.loads((ROOT / "mlflow" / "export" / "metadata.json").read_text(encoding="utf-8"))
+meta = json.loads((ROOT / "mlflow" / "export_v2" / "metadata.json").read_text(encoding="utf-8"))
 manifest = verify_release(ROOT / "release")
 print(
     f"Modelo: {manifest['registered_model']} v{manifest['model_version']} ({manifest['alias']}) | "
@@ -41,18 +41,18 @@ print("run_id:", manifest["run_id"])
 print("model_sha256:", manifest["model_sha256"])
 
 # %% [markdown]
-# ## 1. Verificación de hashes SHA-256 (`gold` y `release/`)
+# ## 1. Verificación de hashes SHA-256 (`gold` histórico y `release/`)
 
 # %%
-gold_path = ROOT / "data" / "gold" / "panel_canton_semana_20261205.csv"
+gold_path = ROOT / "data" / "gold" / "panel_hist_2010_2023.csv"
 gold_sha = hashlib.sha256(gold_path.read_bytes()).hexdigest()
 assert gold_sha == manifest["datasets_sha256"]["gold_panel"], "SHA-256 de gold no coincide"
-print("SHA-256 gold verificado:", gold_sha)
+print("SHA-256 gold_hist verificado:", gold_sha)
 print("Platt temporal:", {"a": manifest["platt_a"], "b": manifest["platt_b"], "calib_frac": manifest["calib_frac"]})
 print("Dependencias de servicio:", manifest["dependencies"])
 
 # %% [markdown]
-# ## 2. Verificación de `@candidate` en MLflow Registry (cuando `MLFLOW_TRACKING_URI` está activo)
+# ## 2. Verificación de `@challenger` en MLflow Registry (cuando `MLFLOW_TRACKING_URI` está activo)
 
 # %%
 uri = os.environ.get("MLFLOW_TRACKING_URI", "")
@@ -69,7 +69,7 @@ if uri.startswith("http"):
     ex_df = pd.DataFrame(json.loads((ROOT / "release" / "input_example.json").read_text(encoding="utf-8")))
     for c in manifest["input_columns"]:
         if c not in ("region", "provincia"):
-            ex_df[c] = ex_df[c].astype("float64")
+            ex_df[c] = ex_df[c].astype("float32")
     p_reg = reg_model.predict_proba(ex_df)[:, 1]
     p_loc = loc_model.predict_proba(ex_df)[:, 1]
     np.testing.assert_allclose(p_reg, p_loc, rtol=0, atol=1e-12)
@@ -119,15 +119,13 @@ print("  /predict:", loc_pred)
 print("  /predict/canton:", loc_can)
 
 # %% [markdown]
-# ## 5. Desglose estacional M2, decisión de modelo y estado del test ciego
+# ## 5. Resultados M3 (test ciego 2022-2023 y test externo 2025-2026) y referencia v1/M2
 
 # %%
 ev_dir = ROOT / "mlflow" / "evidence"
-sb = json.loads((ev_dir / "season_breakdown.json").read_text(encoding="utf-8"))
-m2_dec = json.loads((ev_dir / "m2_decision.json").read_text(encoding="utf-8"))
-blind_log = json.loads((ev_dir / "blind_fetch_log.json").read_text(encoding="utf-8"))
-
-print("CV OOF por estación (v1):", pd.DataFrame(sb["cv_oof"]["por_estacion"])[["segmento", "n", "positivos", "ap", "roc_auc", "oe", "ece"]].round(4).to_string(index=False))
-print("\nTest viejo por estación (v1):", pd.DataFrame(sb["test_viejo"]["por_estacion"])[["segmento", "n", "positivos", "ap", "roc_auc", "oe", "ece"]].round(4).to_string(index=False))
-print("\nDecisión M2:", m2_dec["decision"], "| modelo congelado:", m2_dec["modelo_congelado"]["model_version"])
-print("Estado test ciego:", blind_log["status"], "| intentos SGR:", len(blind_log["sgr_intentos"]))
+hist_test = json.loads((ev_dir / "hist_test_once.json").read_text(encoding="utf-8"))
+ext_test = json.loads((ev_dir / "ext_test_once.json").read_text(encoding="utf-8"))
+print("Test ciego 2022-2023 (v2):", {k: round(v, 4) if isinstance(v, float) else v for k, v in hist_test["modelo"].items() if k.startswith("test_") or k == "ap_ic95"})
+print("Test externo 2025-2026 SGR-only (v2):", {k: round(v, 4) if isinstance(v, float) else v for k, v in ext_test["modelo"].items() if k.startswith("ext_") or k == "ap_ic95"})
+comp26 = ext_test["comparacion_2026_05_a_08_sgr_only"]
+print("Comparacion 2026-05..08 SGR-only: v2 AP =", round(comp26["v2_challenger"]["ext26_average_precision"], 4), "vs v1 AP =", round(comp26["v1_candidate"]["ext26_average_precision"], 4))

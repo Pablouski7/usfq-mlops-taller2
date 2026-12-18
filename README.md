@@ -4,9 +4,9 @@
 
 Este repositorio convierte el pipeline de pronóstico semanal de afectación vial cantonal (continuación de la iteración 3 del Taller 1) en un servicio de inferencia reproducible, versionado con **Git + DVC**, trazado con **MLflow Model Registry**, empaquetado con **manifiesto SHA-256** (`release/manifest.json`), expuesto vía **FastAPI** (`GET /health`, `POST /predict`, `POST /predict/canton`) y ejecutable en contenedor **Docker** slim (`python:3.12-slim`) sin `mlflow` ni datos crudos en runtime.
 
-Sobre el panel cantón × semana ISO (`19360` filas, `220` cantones; [`mlflow/evidence/data_quality.json`](mlflow/evidence/data_quality.json)), se incorporaron características causales `F1+F2+F3` (`64` columnas en `FEATURES_BLEND`, todas con `shift(1)` hasta *t*-1), un clasificador `VotingClassifier` suave (`HGB + LogReg` con *pooling* jerárquico), calibración sigmoide temporal de Platt (`a=1.0494`, `b=0.0891`) y selección pareada por folds en validación cruzada (CV) temporal. Resultó seleccionado `finalista-blend-trial027` (`CV-AP = 0.3820 ± 0.0961`, `CV ROC-AUC = 0.8440`, `CV LogLoss = 0.2093`, `OOF O/E = 0.8235`, `OOF ECE = 0.0185`), superando a `HGB` base (`0.3498 ± 0.1087`) y a ambas líneas base. En la evaluación única en `test` alcanza `AP = 0.2298` (IC 95 % `[0.1533, 0.3154]`), `ROC-AUC = 0.8659` y `precision@10 = 0.2059` ([`mlflow/evidence/test_once.json`](mlflow/evidence/test_once.json)).
+Sobre el panel cantón × semana ISO (`v1` sobre `2025-01..2026-08` con `19360` filas × `220` cantones; [`mlflow/evidence/data_quality.json`](mlflow/evidence/data_quality.json)), en la rama `feat/historico-2010-2023` se incorpora además la serie histórica pública de la SGR `2010–2023` con reanálisis ERA5 `2009–2023` (`161330` filas, `221` cantones oficiales, `61` features causales sin MIT, [`mlflow/evidence/m3_sgr_hist_report.json`](mlflow/evidence/m3_sgr_hist_report.json)), evaluando el modelo **`v2` (`finalista-blend-trial007`, alias `@challenger`)** sobre un **test ciego real multianual (`2022–2023`)** y un **test externo con cambio de fuente (`2025–2026`, etiqueta equivalente SGR-only)** sin cruzar el hueco de `2024`.
 
-> **Advertencia sobre el conjunto de prueba:** El periodo `test` (`2026-05-04`..`2026-08-24`) ya fue evaluado una vez en el Taller 1 iteración 3 (`v-iteraciones-completas`), por lo que **no es una prueba ciega**, y sufre una caída mecánica de prevalencia de `4.90×` respecto a `val` (`0.1323 → 0.0270`). El modelo se seleccionó exclusivamente por CV temporal en `train+val` y se evaluó una única vez en `test`.
+> **Estado del registro y entrega en esta rama:** `afectacion-vial-canton-semana` mantiene **`v1` `@candidate`** intacto y registra **`v2` `@challenger`** (`run_id` `70a4ccd3ed7b461c8128651649b5bb17`), con el artefacto `v2` empaquetado en [`release/`](release/) y servido por la API (`61` features, `/predict/canton` sobre la última semana de la capa 2025–2026, `2026-08-31`). La promoción de `@candidate` queda pendiente de revisión.
 
 ---
 
@@ -15,8 +15,8 @@ Sobre el panel cantón × semana ISO (`19360` filas, `220` cantones; [`mlflow/ev
 | Criterio (Taller 2, 100 pts) | Puntos | Implementación, evidencia y documentación |
 |---|---:|---|
 | **Versionamiento de datos y código** | 20 | Git (`main`), DVC ([`.dvc/config`](.dvc/config), [`data/bronze.dvc`](data/bronze.dvc), [`data/silver.dvc`](data/silver.dvc), [`data/gold.dvc`](data/gold.dvc), [`mlflow/tracking.dvc`](mlflow/tracking.dvc)), [`scripts/fetch_public_sources.py`](scripts/fetch_public_sources.py), [`data/README.md`](data/README.md) y sección *Versionamiento DVC y recuperación* |
-| **Modelo y linaje** | 20 | MLflow Model Registry `afectacion-vial-canton-semana` `v1` `@candidate` (`run_id` `78aee2dab9374a2985facd0627a1451e`), [`scripts/prepare_release.py`](scripts/prepare_release.py), [`release/manifest.json`](release/manifest.json), [`scripts/verify_tracking.py`](scripts/verify_tracking.py) |
-| **API y contrato** | 25 | [`app/main.py`](app/main.py) y [`app/schemas.py`](app/schemas.py) (`GET /health`, `POST /predict` con 64 columnas validadas en Pydantic v2 y `POST /predict/canton` sobre tabla precomputada SHA-256), sin reentrenar |
+| **Modelo y linaje** | 20 | MLflow Model Registry `afectacion-vial-canton-semana`: `v1` `@candidate` (`78aee2da...`) y `v2` `@challenger` (`70a4ccd3ed7b461c8128651649b5bb17`), [`scripts/prepare_release.py`](scripts/prepare_release.py), [`release/manifest.json`](release/manifest.json), [`scripts/verify_tracking.py`](scripts/verify_tracking.py) |
+| **API y contrato** | 25 | [`app/main.py`](app/main.py) y [`app/schemas.py`](app/schemas.py) (`GET /health`, `POST /predict` con 61 columnas SGR-only validadas en Pydantic v2 y `POST /predict/canton` sobre tabla precomputada SHA-256 al `2026-08-31`), sin reentrenar |
 | **Docker** | 20 | [`Dockerfile`](Dockerfile) (`python:3.12-slim`), [`requirements-serve.txt`](requirements-serve.txt) (8 paquetes, 0 `mlflow`/`pytest`), [`.dockerignore`](.dockerignore), evidencias `curl` local y contenedor en [`mlflow/evidence/api/`](mlflow/evidence/api/) |
 | **Pruebas y gobernanza** | 15 | [`tests/test_api.py`](tests/test_api.py), suite completa `pytest -q`, [`docs/MODEL_CARD.md`](docs/MODEL_CARD.md), [`src/notebooks/03_taller2_entrega.ipynb`](src/notebooks/03_taller2_entrega.ipynb), riesgos, límites y licencias |
 
@@ -83,14 +83,42 @@ Definición de estación (`gold.py`): `lluviosa` si el mes ISO ∈ `{1, 2, 3, 4,
 - **Verificación de etiqueta:** se comprobó que `0` de los `3159` eventos viales SGR (`categoriadelavia` no nula) corresponden a `Incendio Forestal`; la etiqueta `y_afectacion` no incluye incendios.
 - **Decisión (`v1` se mantiene):** ninguna variante superó a `v1` bajo la regla pareada (`delta_ap_mean >= 1.0 × delta_ap_std_pareada`), por lo que no se activó búsqueda Optuna adicional ni se creó `v2`; `v1` permanece congelado como `afectacion-vial-canton-semana` `v1` `@candidate` ([`mlflow/evidence/m2_decision.json`](mlflow/evidence/m2_decision.json)).
 
-#### Estado del test ciego (`2026-09`..`2026-12`)
+#### Estado de la ventana septiembre–diciembre 2026 (`EVENT_ADV_HOST`)
 
-- **Estado:** **BLOQUEADO (fuente SGR caída).** El script [`scripts/fetch_blind_window.py`](scripts/fetch_blind_window.py) descargó el MIT (`95` filas saneadas `>= 2026-08-31`) y Open-Meteo ERA5 (`45/45` lotes hasta `2026-12-17`, versionados parcialmente en `data/bronze_blind.dvc`), pero el servicio de la SGR (`sgrportal.gestionderiesgos.gob.ec`) falló por *timeout* TCP en **14 intentos consecutivos con backoff durante 3 horas** (`2026-12-18 01:53:45` a `04:53:45` ECT; [`mlflow/evidence/blind_fetch_log.json`](mlflow/evidence/blind_fetch_log.json)).
-- Conforme al protocolo, **no** se sustituyó la etiqueta por solo MIT; cuando SGR restablezca servicio, la evaluación única protegida por `blind_test.lock` se ejecuta con:
-  ```bash
-  python scripts/fetch_blind_window.py
-  python scripts/eval_blind_window.py
-  ```
+- **Estado:** **NO DISPONIBLE (capa sin registros posteriores a `2026-09-01` + servidor SGR caído).** En la descarga verificada el `2026-12-05` (`11810` eventos), la capa `EVENT_ADV_HOST` solo contenía eventos entre `2025-01-01` y `2026-09-01` (con un único evento en septiembre de 2026), por lo que ya no existía una serie poblada de septiembre a diciembre de 2026; además, desde el `2026-12-18` el servidor `sgrportal.gestionderiesgos.gob.ec` falló por *timeout* TCP en **14 intentos consecutivos durante 3 horas** (`01:53:45` a `04:53:45` ECT; [`mlflow/evidence/blind_fetch_log.json`](mlflow/evidence/blind_fetch_log.json)), tras haber descargado MIT (`95` filas saneadas) y Open-Meteo ERA5 (`45/45` lotes hasta `2026-12-17`).
+- Conforme al protocolo, **no** se sustituyó la etiqueta por solo MIT; la evaluación ciega multianual real se realizó en la **Fase M3** sobre la base histórica pública SGR `2010–2023`.
+
+---
+
+## Fase M3: modelo `v2` con historia SGR `2010–2023`, test ciego `2022–2023` y test externo `2025–2026`
+
+Para disponer de un test ciego multianual nunca visto y entrenar sobre múltiples épocas secas y húmedas (~10 ciclos anuales), se incorporó la base histórica pública SGR `2010–2023` (`Base_Eventos_2010_2023.xlsx`, Nextcloud SGR, `66046` filas crudas → `63594` únicos tras eliminar `2452` duplicados exactos, `0` IDs repetidos; [`mlflow/evidence/m3_sgr_hist_report.json`](mlflow/evidence/m3_sgr_hist_report.json)) junto con lluvia ERA5 `2009–2023` (`45/45` lotes). El join espacial sobre los `221` cantones oficiales (excluyendo las 3 Zonas No Delimitadas de `geoBoundaries`, que pasan al fallback por código cantonal declarado) asigna `99.76 %` (`63443`) por punto en polígono, `0.24 %` (`151`) por `cod_canton_declarado` y `0 %` (`0`) perdidos.
+
+### Comparación `v1` frente a `v2` (experimentos separados y test externo común)
+
+| Modelo / evaluación | Periodo y datos | #Cantones / #Feat | Etiqueta | CV-AP ± std | Test AP (IC 95 %) | Test ROC-AUC | Test Brier | Test O/E | Test ECE | Test p@10 |
+|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| **`v1` `@candidate`** *(test propio no ciego)* | Train+Val `2025-01..2026-04`; Test `2026-05..08` | 220 / 64 | SGR + MIT (`y_afectacion`) | 0.3820 ± 0.0961 (4 folds) | 0.2298 `[0.1533, 0.3154]` | 0.8659 | 0.0238 | 0.5827 | 0.0193 | 0.2059 |
+| **`v2` `@challenger`** *(test ciego `2022–2023`)* | Train `2010–2019`; Val `2020–2021`; Test `2022–2023` | 221 / 61 | SGR-only (`y_vial_sgr`) | 0.3675 ± 0.0488 (6 folds anuales) | **0.3627** `[0.3284, 0.3965]` | **0.8520** | **0.0511** | **1.0812** | **0.0055** | **0.3663** |
+| **`v2` `@challenger`** *(test externo `2025–2026`)* | Entrenado `2010–2021`; Test `2024-12-30..2026-08-24` | 221 / 61 | SGR-only (`y_vial_sgr`) | — | **0.4263** `[0.3724, 0.4786]` | **0.8626** | **0.0577** | **0.9388** | **0.0061** | **0.3908** |
+
+> **Por qué `v1` y `v2` en su propio test no son comparables directamente:** (1) `v1` incluye eventos del MIT (ausentes antes de 2025), (2) `v1` evalúa en 17 semanas de época seca no ciegas (`prev = 0.0270`) mientras `v2` evalúa en 104 semanas ciegas de 2 años completos (`prev = 0.0664`), y (3) la definición histórica de SGR usa `(m_vias_afectadas > 0) | cat_via_orden | via_alterna_informada` (en `2010–2023` `CATEGORIA DE VIA` venía en `0` en >5 700 eventos con metros > 0; en `2025–2026` `categoriadelavia.notna()` concuerda al 100 % con la fórmula histórica).
+
+#### Comparación directa en el mismo periodo y misma etiqueta (`2026-05-04`..`2026-08-24`, SGR-only, `220` cantones, `93` positivos)
+
+Evaluando **`v1` `@candidate` sin reentrenar** y **`v2` `@challenger`** sobre exactamente las mismas `3740` filas y la misma etiqueta SGR-only (`prev = 0.0249`; [`mlflow/evidence/ext_test_once.json`](mlflow/evidence/ext_test_once.json)):
+
+| Modelo (`2026-05-04..2026-08-24`, SGR-only) | AP (IC 95 %) | ROC-AUC | Brier | LogLoss | O/E | ECE | precision@10 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **`v2` `@challenger`** *(entrenado 2010–2021)* | **0.2359** `[0.1457, 0.3474]` | 0.8709 | 0.0232 | 0.0981 | 0.4894 | 0.0259 | **0.1941** |
+| **`v1` `@candidate`** *(entrenado 2025-01..2026-04)* | 0.2313 `[0.1502, 0.3231]` | **0.8754** | **0.0222** | **0.0954** | **0.5366** | **0.0215** | 0.1824 |
+
+#### Desglose del test ciego `2022–2023` y test externo `2025–2026` de `v2` ([`mlflow/evidence/hist_test_once.json`](mlflow/evidence/hist_test_once.json), [`mlflow/evidence/ext_test_once.json`](mlflow/evidence/ext_test_once.json))
+
+- **Selección en CV anual `2016–2021` ([`mlflow/evidence/hist_selection.json`](mlflow/evidence/hist_selection.json), [`mlflow/evidence/hist_comparison.md`](mlflow/evidence/hist_comparison.md)):** `finalista-blend-trial007` (`CV-AP = 0.3675 ± 0.0488`, `CV ROC-AUC = 0.8729`, `OOF O/E = 0.9298`, `OOF ECE = 0.0072`) superó a `baseline-climatologia` cantón × semana del año (`0.2790`) y `baseline-persistencia` (`0.1378`), desempatando por menor `model_size_mb` (`4.27 MB` vs `31.37 MB` de `finalista-rf-trial000`). Se sirve el mismo modelo entrenado en `2010–2021` (`platt_a = 0.9917`, `platt_b = -0.1130`) sin reentrenar en `2023` para evitar el salto de registro de 2023 y preservar paridad 1:1 con las métricas evaluadas.
+- **Test ciego `2022–2023` por año y estación:** `2022` (`prev=0.0561`) `AP=0.3950`, `O/E=0.9725`, `ECE=0.0036`; `2023` (`prev=0.0766`) `AP=0.3398`, `O/E=1.1777`, `ECE=0.0125`; `lluviosa` (`prev=0.1097`) `AP=0.4072`, `O/E=1.1111`; `seca` (`prev=0.0370`) `AP=0.2642`, `O/E=1.0258` (`seca × sierra` `AP=0.3288`, `seca × amazonia` `AP=0.1913`, `seca × costa` `AP=0.1521`). Frente a líneas base en `2022–2023`: Climatología `AP=0.2694`, Persistencia `AP=0.1320`.
+- **Test externo `2025–2026` SGR-only por año y estación (`87` semanas):** `2025` (`prev=0.0818`) `AP=0.4316`, `O/E=0.9696`; `2026` (`prev=0.0772`) `AP=0.4197`, `O/E=0.8941`; `lluviosa` `AP=0.4613`, `O/E=1.0320`; `seca` `AP=0.2470`, `O/E=0.6320`. Frente a líneas base: Climatología `AP=0.2948`, Persistencia `AP=0.2031`.
+- **Limitaciones clave:** (1) **Hueco de `2024`:** no existe en ninguna fuente SGR ni MIT; el panel `2025–2026` parte con historia propia desde `2024-12-30` (`test_externo_no_cruza_hueco_2024`); (2) **Cambios de registro:** saltos en `2012` (`1575 → 3653` eventos únicos; `2394` duplicados concentrados en 2012) y `2023` (`5430 → 9064`), además del pico extremo de incendios en `2026-07..08`; (3) **Cantones posteriores a 2010:** `Quinsaloma` (2007) y `La Concordia` (2007, homologado a `2302` desde 2010) ya figuran en la serie, las 3 Zonas No Delimitadas se reasignan vía `cod_canton_declarado`, y `Sevilla Don Bosco` (2024) cae dentro de `Morona` (`1401`).
 
 ---
 
@@ -99,9 +127,11 @@ Definición de estación (`gold.py`): `lluviosa` si el mes ISO ∈ `{1, 2, 3, 4,
 Los directorios `data/bronze/`, `data/silver/`, `data/gold/` y `mlflow/tracking/` están excluidos de Git mediante `data/.gitignore` y `mlflow/.gitignore`, y se versionan con **DVC** apuntando al remoto local provisional configurado en [`.dvc/config`](.dvc/config) (`../../../dvc-remote-taller2`).
 
 - **Descriptor y hashes del dataset:**
-  - `data/gold/panel_canton_semana_20261205.csv`: SHA-256 `d44c721adb8ef57c711a46a250d1a20ca2bab1960002a4558d66cd0d855f2f23` (`19360` filas × `90` cols, `220` cantones; `data/gold.dvc`).
-  - `data/silver/*.csv`: hashes inmutables verificados por `EXPECTED_SILVER_SHA256` (`tests/test_data_layers.py`; `data/silver.dvc`).
-  - `data/bronze/`: 56 archivos verificados contra `data/bronze/SHA256SUMS` más `geoBoundaries-ECU-ADM2.geojson` (`631ca2f0...`; `data/bronze.dvc`).
+  - `data/gold/panel_hist_2010_2023.csv`: SHA-256 `249a32dac0a4109f3d4048e3a73c71445421aea5a836b0fb2778931fa1819de3` (`161330` filas × `82` cols, `221` cantones; `data/gold.dvc`).
+  - `data/gold/panel_ext_2025_2026_sgr.csv`: SHA-256 `10333c5b031dbbb71de2f87ac42c3036cc69ccaa59290de2d4e0b397e6ce6e96` (`19448` filas × `82` cols, `221` cantones; `data/gold.dvc`).
+  - `data/gold/panel_canton_semana_20261205.csv` (`v1`): SHA-256 `d44c721adb8ef57c711a46a250d1a20ca2bab1960002a4558d66cd0d855f2f23` (`19360` filas × `90` cols, `220` cantones; `data/gold.dvc`).
+  - `data/silver/*.csv`: `sgr_hist_2010_2023.csv`, `cantones_hist_2010_2023.csv`, `lluvia_semanal_hist_2009_2023.csv` + tablas inmutables `v1` verificadas por `EXPECTED_SILVER_SHA256` (`tests/test_data_layers.py`; `data/silver.dvc`).
+  - `data/bronze/`: 56 archivos `v1` verificados contra `data/bronze/SHA256SUMS` + `sgr_hist/Base_Eventos_2010_2023.xlsx` (`0539c7e7...`, Nextcloud SGR) + `open_meteo_hist/lote_*.json` (`45` lotes ERA5 `2009–2023`) + `geoBoundaries-ECU-ADM2.geojson` (`631ca2f0...`; `data/bronze.dvc`).
 
 - **Procedimiento de recuperación paso a paso:**
   ```bash
@@ -130,8 +160,8 @@ Los directorios `data/bronze/`, `data/silver/`, `data/gold/` y `mlflow/tracking/
 
 ## Modelo, MLflow y manifiesto de release
 
-- **Registro:** `afectacion-vial-canton-semana` versión `1` con alias `candidate` (`run_id` `78aee2dab9374a2985facd0627a1451e`).
-- **Manifiesto de release ([`release/manifest.json`](release/manifest.json)):** generado por [`scripts/prepare_release.py`](scripts/prepare_release.py), fija `code_commit` (`496bd3fc186a62e8c10f636435e1f0ec9af0cbd0`, commit previo al empaquetado de `release/`), hashes `datasets_sha256`, `model_sha256` (`48c4e404964ac9769888d2172ef49a783d05b879a84fbbbbbc6bcafad47289bf`), `canton_features_sha256` (`4d42994cdb0f4072c96912e8a589a6dda1f290c13666db7e2132476b3383b7ef`), parámetros de calibración (`platt_a`, `platt_b`, `calib_frac`) y las 8 dependencias exactas de [`requirements-serve.txt`](requirements-serve.txt).
+- **Registro:** `afectacion-vial-canton-semana` **`v1` `@candidate`** (`run_id` `78aee2dab9374a2985facd0627a1451e`) y **`v2` `@challenger`** (`run_id` `70a4ccd3ed7b461c8128651649b5bb17`, etiquetas `data=sgr_hist_2010_2023`, `label=y_vial_sgr`).
+- **Manifiesto de release ([`release/manifest.json`](release/manifest.json), `v2` en esta rama):** generado por [`scripts/prepare_release.py`](scripts/prepare_release.py) desde [`mlflow/export_v2/`](mlflow/export_v2/), fija `code_commit` (`58ef131c2e4398ff29f994f0957f846896997aeb`), hashes `datasets_sha256` (`gold_panel=249a32da...`), `model_sha256` (`3dbd8a9a1ffa63d4eedf5b4f173c8ef77971e0581e6220c29a69307e8369192d`), `canton_features_sha256` (`c543d8731663cace8f6da974144e7a7961d6bc0fb47574e5b8e6a656002ff744`), parámetros de calibración (`platt_a=0.99171672`, `platt_b=-0.11300299`, `calib_frac=0.25`) y las 8 dependencias exactas de [`requirements-serve.txt`](requirements-serve.txt).
 
 ### Levantar y detener el servidor local de MLflow (auditoría del tracking)
 
@@ -171,9 +201,9 @@ python scripts/prepare_release.py --verify-only
 
 Al iniciar (`lifespan`), el servicio verifica los SHA-256 de `release/model.joblib` y `release/canton_features_futuro.json` contra `release/manifest.json` (lanzando `RuntimeError` ante cualquier discrepancia) y carga el modelo `joblib` en memoria sin depender de `mlflow` ni `taller1`:
 
-- `GET /health`: estado del servicio, modelo registrado, `model_version`, `model_sha256` y `n_features` (`64`).
-- `POST /predict`: valida las `64` columnas (`PanelFeaturesInput`, `extra="forbid"`, `allow_inf_nan=False`) y devuelve `afectacion_predicha`, `probability` (calibrada con Platt), `probability_raw`, `calibrated`, `model_version` y `run_id`.
-- `POST /predict/canton`: recibe `{"canton": "Quito"}` o `{"canton_id": "..."}` y consulta la tabla precomputada de la semana `2026-08-31` (`220` cantones).
+- `GET /health`: estado del servicio, modelo registrado, `model_version` (`"2"`), `model_sha256` y `n_features` (`61`).
+- `POST /predict`: valida las `61` columnas SGR-only (`PanelFeaturesInput`, `extra="forbid"`, `allow_inf_nan=False`) y devuelve `afectacion_predicha`, `probability` (calibrada con Platt), `probability_raw`, `calibrated`, `model_version` y `run_id`.
+- `POST /predict/canton`: recibe `{"canton": "Quito"}` o `{"canton_id": "..."}` y consulta la tabla precomputada de la última semana disponible de la capa `2025–2026` (`2026-08-31`, `221` cantones, sin cruzar `2024`).
 
 ### Ejecución local y con Docker
 
@@ -196,7 +226,7 @@ curl -sS -i -X POST http://127.0.0.1:8001/predict -H "Content-Type: application/
 docker rm -f t2-api
 ```
 
-La imagen `usfq-mlops-taller2-api:latest` pesa `151 MB` comprimida (`658 MB` en disco), se construye con un contexto de `835.72 kB` gracias a [`.dockerignore`](.dockerignore) y produce respuestas bit a bit idénticas al servicio local (evidencias guardadas en [`mlflow/evidence/api/`](mlflow/evidence/api/)).
+La imagen `usfq-mlops-taller2-api:latest` pesa `151 MB` comprimida (`659 MB` en disco), se construye con un contexto de `1.17 MB` gracias a [`.dockerignore`](.dockerignore) y produce respuestas bit a bit idénticas al servicio local (evidencias `v2` guardadas en [`mlflow/evidence/api/`](mlflow/evidence/api/)).
 
 ---
 
@@ -208,7 +238,7 @@ La imagen `usfq-mlops-taller2-api:latest` pesa `151 MB` comprimida (`658 MB` en 
 
 ### Fuentes de datos y condiciones de uso
 
-Este proyecto utiliza datos públicos de la **Secretaría de Gestión de Riesgos (SGR)** —servicio ArcGIS `EVENT_ADV_HOST`, de acceso público y gratuito en `https://sgrportal.gestionderiesgos.gob.ec/server/rest/services/Hosted/EVENT_ADV_HOST/FeatureServer/0`— y del **Ministerio de Infraestructura y Transporte (MIT)** —capa «Eventos Adversos» de la Red Vial Estatal, de acceso público y gratuito en `https://services6.arcgis.com/7VeuPjsMUY1CwfEq/arcgis/rest/services/Eventos_Adversos/FeatureServer/0` (ítem ArcGIS Online `ee838fd5d8fc4e17a8152b3f1c8bd079`)—. Ninguna de estas dos fuentes declara una licencia explícita en sus metadatos (`licenseInfo`, `accessInformation` y `copyrightText` vacíos en el caso del MIT; sin publicación de estas capas en `datosabiertos.gob.ec`), por lo que **este repositorio no redistribuye los datos crudos**. Los archivos se obtienen directamente desde sus URL oficiales mediante el script de descarga incluido en el proyecto y su integridad se verifica contra sus hashes criptográficos **SHA-256** registrados en el manifiesto del repositorio (excluyendo además cualquier campo con datos personales en el procesamiento).
+Este proyecto utiliza datos públicos de la **Secretaría de Gestión de Riesgos (SGR)** —tanto el servicio ArcGIS `EVENT_ADV_HOST` (`https://sgrportal.gestionderiesgos.gob.ec/server/rest/services/Hosted/EVENT_ADV_HOST/FeatureServer/0`) como la base histórica `2010–2023` (`Base_Eventos_2010_2023.xlsx`, enlace público Nextcloud `https://nube.gestionderiesgos.gob.ec/index.php/s/TsitSZMBbzgEZtS/download`)— y del **Ministerio de Infraestructura y Transporte (MIT)** —capa «Eventos Adversos» de la Red Vial Estatal, de acceso público y gratuito en `https://services6.arcgis.com/7VeuPjsMUY1CwfEq/arcgis/rest/services/Eventos_Adversos/FeatureServer/0` (ítem ArcGIS Online `ee838fd5d8fc4e17a8152b3f1c8bd079`)—. Ninguna de estas fuentes declara una licencia explícita en sus metadatos (`licenseInfo`, `accessInformation` y `copyrightText` vacíos en el caso del MIT; sin términos en el Nextcloud de la SGR ni publicación de estas capas en `datosabiertos.gob.ec`), por lo que **este repositorio no redistribuye los datos crudos**. Los archivos se obtienen directamente desde sus URL oficiales mediante [`scripts/fetch_public_sources.py`](scripts/fetch_public_sources.py) y su integridad se verifica contra sus hashes criptográficos **SHA-256** registrados en el repositorio (excluyendo además cualquier campo con datos personales o texto libre de descripción en el procesamiento).
 
 Las otras dos fuentes cuentan con licencia abierta explícita: **Open-Meteo Historical API / ERA5** (`CC BY 4.0`) y **geoBoundaries ECU ADM2** (`CC BY 3.0 IGO`).
 
