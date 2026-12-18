@@ -1,6 +1,6 @@
 === docker images ===
 IMAGE                           ID             DISK USAGE   CONTENT SIZE   EXTRA
-usfq-mlops-taller2-api:latest   3a84e84557b7        658MB          151MB   U    
+usfq-mlops-taller2-api:latest   6279b86b2bd6        658MB          151MB   U    
 === pip list inside container ===
 Package           Version
 ----------------- -------
@@ -30,12 +30,11 @@ typing-inspection 0.4.5
 tzdata            2026.6
 uvicorn           0.58.0
 === docker logs t2-api ===
-INFO:     Started server process [7]
+INFO:     Started server process [6]
 INFO:     Waiting for application startup.
 INFO:     Application startup complete.
 INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
-INFO:     172.17.0.1:34318 - "GET /health HTTP/1.1" 200 OK
-INFO:     172.17.0.1:34330 - "GET /health HTTP/1.1" 200 OK
-INFO:     172.17.0.1:34342 - "POST /predict HTTP/1.1" 200 OK
-INFO:     172.17.0.1:34354 - "POST /predict/canton HTTP/1.1" 200 OK
-INFO:     172.17.0.1:34370 - "POST /predict HTTP/1.1" 422 Unprocessable Entity
+INFO:     172.17.0.1:52708 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:52712 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:52722 - "POST /predict HTTP/1.1" 200 OK
+INFO:     172.17.0.1:52730 - "POST /predict/canton HTTP/1.1" 200 OK

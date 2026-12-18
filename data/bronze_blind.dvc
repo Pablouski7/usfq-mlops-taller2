@@ -1,0 +1,6 @@
+outs:
+- md5: 5e670b3b73bb5bb881e134649c472975.dir
+  size: 558741
+  nfiles: 46
+  hash: md5
+  path: bronze_blind

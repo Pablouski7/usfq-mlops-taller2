@@ -52,6 +52,46 @@ Comparación generada por API (`mlflow.search_runs`) sobre `train` y `val` sin a
 
 Desglose por región en `test`: Amazonía `0.2739`, Sierra `0.2462`, Costa `0.0416`, Insular `NaN` (0 positivos en prueba).
 
+### Desglose estacional, análisis de mejoras M2 y test ciego
+
+> **Nota metodológica honesta:** Las hipótesis de mejora estacional evaluadas a continuación se motivaron al observar la caída de calibración en época seca del `test` viejo (`2026-05`..`2026-08`). Para evitar fuga o sobreajuste al conjunto ya visto, **toda decisión (features, calibración, mantener `v1` frente a variantes `v2`) se tomó exclusivamente con la CV temporal de `train+val` y la regla pareada por folds**; la verificación real e independiente corresponde al test ciego (`2026-09`..`2026-12`).
+
+#### Desglose por estación y región de `v1` ([`mlflow/evidence/season_breakdown.md`](mlflow/evidence/season_breakdown.md), [`mlflow/evidence/figures/season_breakdown.png`](mlflow/evidence/figures/season_breakdown.png))
+
+Definición de estación (`gold.py`): `lluviosa` si el mes ISO ∈ `{1, 2, 3, 4, 5}` (`lluviosa == 1.0`), `seca` en caso contrario.
+
+| Conjunto / segmento | Filas | Positivos | Prevalencia | AP | ROC-AUC | O/E | ECE |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| CV OOF — `lluviosa` | 5600 | 735 | 0.1312 | 0.4681 | 0.8117 | 0.8657 | 0.0265 |
+| CV OOF — `seca` | 6454 | 222 | 0.0344 | 0.2461 | 0.8397 | 0.7092 | 0.0153 |
+| CV OOF — `amazonia` / `sierra` / `costa` | 2156 / 4970 / 4816 | 208 / 564 / 185 | 0.0965 / 0.1135 / 0.0384 | 0.2720 / 0.4942 / 0.3335 | 0.7660 / 0.8287 / 0.8894 | 0.9829 / 0.8069 / 0.7391 | 0.0137 / 0.0310 / 0.0156 |
+| Test viejo — `lluviosa` (mayo 2026) | 880 | 32 | 0.0364 | 0.3075 | 0.8814 | 0.4387 | 0.0466 |
+| Test viejo — `seca` (jun–ago 2026) | 2860 | 69 | 0.0241 | 0.2133 | 0.8765 | 0.6874 | 0.0114 |
+
+#### Evaluación en CV de variantes estacionales frente a `v1` ([`mlflow/evidence/m2_experiments.csv`](mlflow/evidence/m2_experiments.csv), [`mlflow/evidence/m2_decision.json`](mlflow/evidence/m2_decision.json))
+
+| Variante evaluada (CV temporal 4 folds, `train+val`) | #Feat | CV-AP ± std | Δ AP pareado ± std | Folds ganados | Supera regla pareada | OOF O/E | OOF ECE | AP seca (CV) |
+|---|---:|---:|---:|---:|---|---:|---:|---:|
+| **`v1` (`finalista-blend-trial027`, se mantiene)** | **64** | **0.3820 ± 0.0961** | — | — | — | **0.8235** | **0.0185** | **0.2461** |
+| `(i)` Platt estacional conjunto (`calib_frac=0.50`, `C=1.0`) | 64 | 0.3812 ± 0.0968 | `-0.0008 ± 0.0016` | 2/4 | No | 0.6429 | 0.0498 | 0.1731 |
+| `(i)` Platt estacional expansivo (`50→100%`, `C=0.5`) | 64 | 0.3807 ± 0.0973 | `-0.0013 ± 0.0025` | 2/4 | No | 0.6717 | 0.0395 | 0.2218 |
+| `(ii)` Limpiar `nov_*` sin incendios (`nov_clean_*`) | 64 | 0.3795 ± 0.0981 | `-0.0025 ± 0.0020` | 1/4 | No | 0.8256 | 0.0187 | 0.2411 |
+| `(iii)` LogReg + interacción `estación × región` | 67 | 0.3831 ± 0.0962 | `+0.0011 ± 0.0012` | 3/4 | No (`0.0011 < 0.0012`) | 0.8201 | 0.0188 | 0.2516 |
+| `(iii)` LogReg + `estación × región` + `lluvia × región` | 73 | 0.3823 ± 0.0963 | `+0.0002 ± 0.0038` | 3/4 | No | 0.8227 | 0.0185 | 0.2524 |
+| `(iv)` Pesos estacionales (`w_seca=1.5`) + Platt estacional | 64 | 0.3754 ± 0.1028 | `-0.0066 ± 0.0078` | 1/4 | No | 0.6464 | 0.0489 | 0.1756 |
+
+- **Verificación de etiqueta:** se comprobó que `0` de los `3159` eventos viales SGR (`categoriadelavia` no nula) corresponden a `Incendio Forestal`; la etiqueta `y_afectacion` no incluye incendios.
+- **Decisión (`v1` se mantiene):** ninguna variante superó a `v1` bajo la regla pareada (`delta_ap_mean >= 1.0 × delta_ap_std_pareada`), por lo que no se activó búsqueda Optuna adicional ni se creó `v2`; `v1` permanece congelado como `afectacion-vial-canton-semana` `v1` `@candidate` ([`mlflow/evidence/m2_decision.json`](mlflow/evidence/m2_decision.json)).
+
+#### Estado del test ciego (`2026-09`..`2026-12`)
+
+- **Estado:** **BLOQUEADO (fuente SGR caída).** El script [`scripts/fetch_blind_window.py`](scripts/fetch_blind_window.py) descargó el MIT (`95` filas saneadas `>= 2026-08-31`) y Open-Meteo ERA5 (`45/45` lotes hasta `2026-12-17`, versionados parcialmente en `data/bronze_blind.dvc`), pero el servicio de la SGR (`sgrportal.gestionderiesgos.gob.ec`) falló por *timeout* TCP en **14 intentos consecutivos con backoff durante 3 horas** (`2026-12-18 01:53:45` a `04:53:45` ECT; [`mlflow/evidence/blind_fetch_log.json`](mlflow/evidence/blind_fetch_log.json)).
+- Conforme al protocolo, **no** se sustituyó la etiqueta por solo MIT; cuando SGR restablezca servicio, la evaluación única protegida por `blind_test.lock` se ejecuta con:
+  ```bash
+  python scripts/fetch_blind_window.py
+  python scripts/eval_blind_window.py
+  ```
+
 ---
 
 ## Versionamiento DVC y recuperación
@@ -162,7 +202,7 @@ La imagen `usfq-mlops-taller2-api:latest` pesa `151 MB` comprimida (`658 MB` en 
 
 ## Pruebas, gobernanza y notebook de entrega
 
-- **Pruebas automáticas:** `PYTHONPATH=.:src pytest -q` ejecuta toda la suite (integridad `bronze`/`silver`/`gold`, no fuga en `test_gold.py`/`test_cv.py`/`test_no_test_leak.py`, métricas y calibración, selección pareada, auditoría MLflow, paridad `skops`/`joblib` y contrato FastAPI en [`tests/test_api.py`](tests/test_api.py)).
+- **Pruebas automáticas:** `pytest -q` ejecuta toda la suite (sin requerir `PYTHONPATH` gracias a `pythonpath = [".", "src"]` en `pyproject.toml`: integridad `bronze`/`silver`/`gold`, no fuga en `test_gold.py`/`test_cv.py`/`test_no_test_leak.py`, métricas y calibración, selección pareada, auditoría MLflow, paridad `skops`/`joblib` y contrato FastAPI en [`tests/test_api.py`](tests/test_api.py)).
 - **Ficha del modelo:** [`docs/MODEL_CARD.md`](docs/MODEL_CARD.md) documenta propietario, finalidad, linaje, métricas CV y `test`, doble advertencia de `test` no ciego y prevalencia, sesgos, privacidad, contrato E/S, rollback y estado `candidato`.
 - **Notebook de entrega:** [`src/notebooks/03_taller2_entrega.ipynb`](src/notebooks/03_taller2_entrega.ipynb) (generado desde [`src/notebooks/03_taller2_entrega.py`](src/notebooks/03_taller2_entrega.py) con `scripts/build_notebooks.py` y ejecutado) recorre artefactos, `@candidate` en MLflow, validación del manifiesto, Pydantic, `TestClient` y evidencias `curl`.
 

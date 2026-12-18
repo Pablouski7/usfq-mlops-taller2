@@ -117,3 +117,17 @@ assert loc_can == doc_can, "Diferencia entre /predict/canton local y Docker"
 print("Paridad exacta local vs Docker en /predict y /predict/canton:")
 print("  /predict:", loc_pred)
 print("  /predict/canton:", loc_can)
+
+# %% [markdown]
+# ## 5. Desglose estacional M2, decisión de modelo y estado del test ciego
+
+# %%
+ev_dir = ROOT / "mlflow" / "evidence"
+sb = json.loads((ev_dir / "season_breakdown.json").read_text(encoding="utf-8"))
+m2_dec = json.loads((ev_dir / "m2_decision.json").read_text(encoding="utf-8"))
+blind_log = json.loads((ev_dir / "blind_fetch_log.json").read_text(encoding="utf-8"))
+
+print("CV OOF por estación (v1):", pd.DataFrame(sb["cv_oof"]["por_estacion"])[["segmento", "n", "positivos", "ap", "roc_auc", "oe", "ece"]].round(4).to_string(index=False))
+print("\nTest viejo por estación (v1):", pd.DataFrame(sb["test_viejo"]["por_estacion"])[["segmento", "n", "positivos", "ap", "roc_auc", "oe", "ece"]].round(4).to_string(index=False))
+print("\nDecisión M2:", m2_dec["decision"], "| modelo congelado:", m2_dec["modelo_congelado"]["model_version"])
+print("Estado test ciego:", blind_log["status"], "| intentos SGR:", len(blind_log["sgr_intentos"]))

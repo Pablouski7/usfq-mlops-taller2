@@ -49,6 +49,15 @@
 
   AP por región en `test`: Amazonía `0.2739`, Sierra `0.2462`, Costa `0.0416` (solo 11 positivos en época seca), Insular `NaN` (0 positivos en `test`).
 
+  **Desglose por estación (`lluviosa` si mes ISO ∈ `{1..5}`, `seca` en caso contrario) en `v1` (`mlflow/evidence/season_breakdown.json`):**
+  - En CV OOF (`train+val`): `lluviosa` (`n=5600`, `prev=0.1312`) obtiene `AP=0.4681`, `ROC-AUC=0.8117`, `O/E=0.8657`, `ECE=0.0265`; `seca` (`n=6454`, `prev=0.0344`) obtiene `AP=0.2461`, `ROC-AUC=0.8397`, `O/E=0.7092`, `ECE=0.0153`.
+  - En `test` viejo: `lluviosa` (`n=880`, mayo 2026) obtiene `AP=0.3075`, `O/E=0.4387`, `ECE=0.0466`; `seca` (`n=2860`, jun–ago 2026) obtiene `AP=0.2133`, `O/E=0.6874`, `ECE=0.0114`.
+
+  **Experimentos estacionales M2 y estado del test ciego (`mlflow/evidence/m2_experiments.csv`, `mlflow/evidence/m2_decision.json`, `mlflow/evidence/blind_fetch_log.json`):**
+  - *Nota metodológica honesta:* las variantes estacionales (Platt por estación, exclusión de incendios en `nov_*`, interacciones estación/lluvia × región en `LogReg` y pesos estacionales) se motivaron al observar la descalibración en época seca del `test` viejo, pero se evaluaron **exclusivamente** en CV temporal de `train+val` con la regla pareada.
+  - Ninguna variante superó a `v1` bajo el criterio pareado (`07_iii_lr_estacion_x_region` obtuvo `delta=+0.0011 ± 0.0012`, por debajo de `1.0 × std_diff`), y se verificó que `0/3159` eventos viales SGR en `silver` son incendios forestales. Por tanto, `v1` permanece congelado como `@candidate`.
+  - El intento de evaluación en ventana ciega (`2026-09`..`2026-12`) quedó **BLOQUEADO** tras 14 reintentos fallidos por *timeout* TCP contra `sgrportal.gestionderiesgos.gob.ec` durante 3 h (`2026-12-18 01:53–04:53 ECT`), habiéndose descargado MIT (`95` filas saneadas) y Open-Meteo (`45` lotes hasta `2026-12-17`). No se sustituyó la etiqueta por solo MIT; cuando SGR responda, la evaluación única se ejecuta mediante `scripts/fetch_blind_window.py` y `scripts/eval_blind_window.py` (con `blind_test.lock`).
+
 - **Riesgos de sesgo, privacidad y errores de decisión:**
   - **Sesgo de registro y geocodificación:** 396 registros SGR presentan discrepancia entre nombre reportado y polígono, y 2 registros (`OLMEDO`) quedan sin emparejar; 13 eventos MIT carecen de coordenadas. Los cantones rurales con menor reporte en SGR/MIT pueden aparecer artificialmente con riesgo bajo.
   - **Brecha regional y estacionalidad:** la Costa presenta baja densidad de eventos en mayo–agosto (`0.75 %`), y los incendios forestales en época seca distorsionaban el conteo bruto no vial; las features `F1` (`morf_nov_sum4`, `inc_sum4`) y `F3` (estacionalidad regional de 1 armónico) mitigan parcialmente este sesgo, pero el `O/E = 0.5827` en `test` muestra sobreestimación residual tras entrenar incluyendo un bloque húmedo (`val`).
