@@ -1,7 +1,7 @@
-"""Exporta el modelo del panel (`candidate` o `challenger`) con esquema, ejemplo, tabla futuro y metadatos.
+"""Exporta el modelo del panel (`candidate` o `previous`) con esquema, ejemplo, tabla futuro y metadatos.
 Uso:
     MLFLOW_TRACKING_URI=http://... python -m taller1.serve.export
-    MLFLOW_TRACKING_URI=http://... python -m taller1.serve.export --alias challenger --export-dir mlflow/export_v2 --hist
+    MLFLOW_TRACKING_URI=http://... python -m taller1.serve.export --alias candidate --export-dir mlflow/export_v2 --hist
 """
 import argparse
 import json

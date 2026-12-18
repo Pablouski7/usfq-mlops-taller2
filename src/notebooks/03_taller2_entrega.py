@@ -52,7 +52,7 @@ print("Platt temporal:", {"a": manifest["platt_a"], "b": manifest["platt_b"], "c
 print("Dependencias de servicio:", manifest["dependencies"])
 
 # %% [markdown]
-# ## 2. Verificación de `@challenger` en MLflow Registry (cuando `MLFLOW_TRACKING_URI` está activo)
+# ## 2. Verificación de `@candidate` en MLflow Registry (cuando `MLFLOW_TRACKING_URI` está activo)
 
 # %%
 uri = os.environ.get("MLFLOW_TRACKING_URI", "")

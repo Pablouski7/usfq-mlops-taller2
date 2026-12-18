@@ -4,9 +4,9 @@
 
 Este repositorio convierte el pipeline de pronóstico semanal de afectación vial cantonal (continuación de la iteración 3 del Taller 1) en un servicio de inferencia reproducible, versionado con **Git + DVC**, trazado con **MLflow Model Registry**, empaquetado con **manifiesto SHA-256** (`release/manifest.json`), expuesto vía **FastAPI** (`GET /health`, `POST /predict`, `POST /predict/canton`) y ejecutable en contenedor **Docker** slim (`python:3.12-slim`) sin `mlflow` ni datos crudos en runtime.
 
-Sobre el panel cantón × semana ISO (`v1` sobre `2025-01..2026-08` con `19360` filas × `220` cantones; [`mlflow/evidence/data_quality.json`](mlflow/evidence/data_quality.json)), en la rama `feat/historico-2010-2023` se incorpora además la serie histórica pública de la SGR `2010–2023` con reanálisis ERA5 `2009–2023` (`161330` filas, `221` cantones oficiales, `61` features causales sin MIT, [`mlflow/evidence/m3_sgr_hist_report.json`](mlflow/evidence/m3_sgr_hist_report.json)), evaluando el modelo **`v2` (`finalista-blend-trial007`, alias `@challenger`)** sobre un **test ciego real multianual (`2022–2023`)** y un **test externo con cambio de fuente (`2025–2026`, etiqueta equivalente SGR-only)** sin cruzar el hueco de `2024`.
+Sobre el panel histórico público SGR `2010–2023` con reanálisis ERA5 `2009–2023` (`161330` filas, `221` cantones oficiales, `61` features causales sin MIT; [`mlflow/evidence/m3_sgr_hist_report.json`](mlflow/evidence/m3_sgr_hist_report.json)), el modelo **`v2` (`finalista-blend-trial007`, alias `@candidate`)** alcanza **`CV-AP = 0.3675 ± 0.0488`** (6 folds anuales `2016–2021`), **`Test ciego 2022–2023 AP = 0.3627`** (IC 95 % `[0.3284, 0.3965]`, `ROC-AUC = 0.8520`, `O/E = 1.0812`, `ECE = 0.0055`) y **`Test externo 2025–2026 SGR-only AP = 0.4263`** (`ROC-AUC = 0.8626`, `O/E = 0.9388`, `ECE = 0.0061`) sin cruzar el hueco de `2024`.
 
-> **Estado del registro y entrega en esta rama:** `afectacion-vial-canton-semana` mantiene **`v1` `@candidate`** intacto y registra **`v2` `@challenger`** (`run_id` `70a4ccd3ed7b461c8128651649b5bb17`), con el artefacto `v2` empaquetado en [`release/`](release/) y servido por la API (`61` features, `/predict/canton` sobre la última semana de la capa 2025–2026, `2026-08-31`). La promoción de `@candidate` queda pendiente de revisión.
+> **Estado del registro y rollback:** `afectacion-vial-canton-semana` tiene **`v2` como `@candidate`** (`run_id` `70a4ccd3ed7b461c8128651649b5bb17`, empaquetado en [`release/`](release/) y servido por la API con `61` features y `/predict/canton` al `2026-08-31`; registrado inicialmente como `@challenger` en M3 y promovido a `@candidate` tras la revisión). La versión inicial **`v1`** (`run_id` `78aee2dab9374a2985facd0627a1451e`) permanece como **`@previous`** para rollback documentado.
 
 ---
 
@@ -15,16 +15,50 @@ Sobre el panel cantón × semana ISO (`v1` sobre `2025-01..2026-08` con `19360` 
 | Criterio (Taller 2, 100 pts) | Puntos | Implementación, evidencia y documentación |
 |---|---:|---|
 | **Versionamiento de datos y código** | 20 | Git (`main`), DVC ([`.dvc/config`](.dvc/config), [`data/bronze.dvc`](data/bronze.dvc), [`data/silver.dvc`](data/silver.dvc), [`data/gold.dvc`](data/gold.dvc), [`mlflow/tracking.dvc`](mlflow/tracking.dvc)), [`scripts/fetch_public_sources.py`](scripts/fetch_public_sources.py), [`data/README.md`](data/README.md) y sección *Versionamiento DVC y recuperación* |
-| **Modelo y linaje** | 20 | MLflow Model Registry `afectacion-vial-canton-semana`: `v1` `@candidate` (`78aee2da...`) y `v2` `@challenger` (`70a4ccd3ed7b461c8128651649b5bb17`), [`scripts/prepare_release.py`](scripts/prepare_release.py), [`release/manifest.json`](release/manifest.json), [`scripts/verify_tracking.py`](scripts/verify_tracking.py) |
+| **Modelo y linaje** | 20 | MLflow Model Registry `afectacion-vial-canton-semana`: **`v2` `@candidate`** (`70a4ccd3ed7b461c8128651649b5bb17`) y **`v1` `@previous`** (`78aee2da...`), [`scripts/prepare_release.py`](scripts/prepare_release.py), [`release/manifest.json`](release/manifest.json), [`scripts/verify_tracking.py`](scripts/verify_tracking.py) |
 | **API y contrato** | 25 | [`app/main.py`](app/main.py) y [`app/schemas.py`](app/schemas.py) (`GET /health`, `POST /predict` con 61 columnas SGR-only validadas en Pydantic v2 y `POST /predict/canton` sobre tabla precomputada SHA-256 al `2026-08-31`), sin reentrenar |
 | **Docker** | 20 | [`Dockerfile`](Dockerfile) (`python:3.12-slim`), [`requirements-serve.txt`](requirements-serve.txt) (8 paquetes, 0 `mlflow`/`pytest`), [`.dockerignore`](.dockerignore), evidencias `curl` local y contenedor en [`mlflow/evidence/api/`](mlflow/evidence/api/) |
 | **Pruebas y gobernanza** | 15 | [`tests/test_api.py`](tests/test_api.py), suite completa `pytest -q`, [`docs/MODEL_CARD.md`](docs/MODEL_CARD.md), [`src/notebooks/03_taller2_entrega.ipynb`](src/notebooks/03_taller2_entrega.ipynb), riesgos, límites y licencias |
 
 ---
 
-## Resultados de validación (CV) y evaluación en `test`
+## Modelo principal (`v2` `@candidate`): historia SGR `2010–2023`, test ciego `2022–2023` y test externo `2025–2026`
 
-Comparación generada por API (`mlflow.search_runs`) sobre `train` y `val` sin acceso a `test` ([`mlflow/evidence/comparison.csv`](mlflow/evidence/comparison.csv), [`mlflow/evidence/comparison.md`](mlflow/evidence/comparison.md)):
+Para disponer de un test ciego multianual nunca visto y entrenar sobre múltiples épocas secas y húmedas (~10 ciclos anuales), `v2` utiliza la base histórica pública SGR `2010–2023` (`Base_Eventos_2010_2023.xlsx`, Nextcloud SGR, `66046` filas crudas → `63594` únicos tras eliminar `2452` duplicados exactos, `0` IDs repetidos; [`mlflow/evidence/m3_sgr_hist_report.json`](mlflow/evidence/m3_sgr_hist_report.json)) junto con lluvia ERA5 `2009–2023` (`45/45` lotes). El join espacial sobre los `221` cantones oficiales (excluyendo las 3 Zonas No Delimitadas de `geoBoundaries`, que pasan al fallback por código cantonal declarado) asigna `99.76 %` (`63443`) por punto en polígono, `0.24 %` (`151`) por `cod_canton_declarado` y `0 %` (`0`) perdidos.
+
+### Resultados de CV anual (`2016–2021`), test ciego (`2022–2023`) y test externo (`2025–2026`)
+
+| Modelo / evaluación | Periodo y datos | #Cantones / #Feat | Etiqueta | CV-AP ± std | Test AP (IC 95 %) | Test ROC-AUC | Test Brier | Test O/E | Test ECE | Test p@10 |
+|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| **`v2` `@candidate`** *(test ciego `2022–2023`)* | Train `2010–2019`; Val `2020–2021`; Test `2022–2023` | 221 / 61 | SGR-only (`y_vial_sgr`) | **0.3675 ± 0.0488** (6 folds anuales) | **0.3627** `[0.3284, 0.3965]` | **0.8520** | **0.0511** | **1.0812** | **0.0055** | **0.3663** |
+| **`v2` `@candidate`** *(test externo `2025–2026`)* | Entrenado `2010–2021`; Test `2024-12-30..2026-08-24` | 221 / 61 | SGR-only (`y_vial_sgr`) | — | **0.4263** `[0.3724, 0.4786]` | **0.8626** | **0.0577** | **0.9388** | **0.0061** | **0.3908** |
+| `v1` `@previous` *(test propio no ciego)* | Train+Val `2025-01..2026-04`; Test `2026-05..08` | 220 / 64 | SGR + MIT (`y_afectacion`) | 0.3820 ± 0.0961 (4 folds) | 0.2298 `[0.1533, 0.3154]` | 0.8659 | 0.0238 | 0.5827 | 0.0193 | 0.2059 |
+
+> **Por qué `v1` y `v2` en su propio test no son comparables directamente:** (1) `v1` incluye eventos del MIT (ausentes antes de 2025), (2) `v1` evalúa en 17 semanas de época seca no ciegas (`prev = 0.0270`) mientras `v2` evalúa en 104 semanas ciegas de 2 años completos (`prev = 0.0664`), y (3) la definición histórica de SGR usa `(m_vias_afectadas > 0) | cat_via_orden | via_alterna_informada` (en `2010–2023` `CATEGORIA DE VIA` venía en `0` en >5 700 eventos con metros > 0; en `2025–2026` `categoriadelavia.notna()` concuerda al 100 % con la fórmula histórica).
+
+#### Comparación honesta en la ventana común (`2026-05-04`..`2026-08-24`, SGR-only, `220` cantones, `93` positivos)
+
+Evaluando **`v2` `@candidate`** y **`v1` `@previous` sin reentrenar** sobre exactamente las mismas `3740` filas y la misma etiqueta SGR-only (`prev = 0.0249`; [`mlflow/evidence/ext_test_once.json`](mlflow/evidence/ext_test_once.json)):
+
+| Modelo (`2026-05-04..2026-08-24`, SGR-only) | AP (IC 95 %) | ROC-AUC | Brier | LogLoss | O/E | ECE | precision@10 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **`v2` `@candidate`** *(entrenado 2010–2021)* | **0.2359** `[0.1457, 0.3474]` | 0.8709 | 0.0232 | 0.0981 | 0.4894 | 0.0259 | **0.1941** |
+| **`v1` `@previous`** *(entrenado 2025-01..2026-04)* | 0.2313 `[0.1502, 0.3231]` | **0.8754** | **0.0222** | **0.0954** | **0.5366** | **0.0215** | 0.1824 |
+
+En esa ventana seca específica ambos modelos quedan prácticamente empatados en AP (`0.236` frente a `0.231`); **la ganancia real de `v2` está en su calibración global (`O/E = 1.08` y `0.94`, `ECE = 0.0055` y `0.0061`), la robustez multianual sobre ~10 ciclos climáticos y haber superado un test ciego real (`2022–2023`) y un cambio de fuente (`2025–2026`)**.
+
+#### Desglose del test ciego `2022–2023` y test externo `2025–2026` de `v2` ([`mlflow/evidence/hist_test_once.json`](mlflow/evidence/hist_test_once.json), [`mlflow/evidence/ext_test_once.json`](mlflow/evidence/ext_test_once.json))
+
+- **Selección en CV anual `2016–2021` ([`mlflow/evidence/hist_selection.json`](mlflow/evidence/hist_selection.json), [`mlflow/evidence/hist_comparison.md`](mlflow/evidence/hist_comparison.md)):** `finalista-blend-trial007` (`CV-AP = 0.3675 ± 0.0488`, `CV ROC-AUC = 0.8729`, `OOF O/E = 0.9298`, `OOF ECE = 0.0072`) superó a `baseline-climatologia` cantón × semana del año (`0.2790`) y `baseline-persistencia` (`0.1378`), desempatando por menor `model_size_mb` (`4.27 MB` vs `31.37 MB` de `finalista-rf-trial000`). Se sirve el mismo modelo entrenado en `2010–2021` (`platt_a = 0.9917`, `platt_b = -0.1130`) sin reentrenar en `2023` para evitar el salto de registro de 2023 y preservar paridad 1:1 con las métricas evaluadas.
+- **Test ciego `2022–2023` por año y estación:** `2022` (`prev=0.0561`) `AP=0.3950`, `O/E=0.9725`, `ECE=0.0036`; `2023` (`prev=0.0766`) `AP=0.3398`, `O/E=1.1777`, `ECE=0.0125`; `lluviosa` (`prev=0.1097`) `AP=0.4072`, `O/E=1.1111`; `seca` (`prev=0.0370`) `AP=0.2642`, `O/E=1.0258` (`seca × sierra` `AP=0.3288`, `seca × amazonia` `AP=0.1913`, `seca × costa` `AP=0.1521`). Frente a líneas base en `2022–2023`: Climatología `AP=0.2694`, Persistencia `AP=0.1320`.
+- **Test externo `2025–2026` SGR-only por año y estación (`87` semanas):** `2025` (`prev=0.0818`) `AP=0.4316`, `O/E=0.9696`; `2026` (`prev=0.0772`) `AP=0.4197`, `O/E=0.8941`; `lluviosa` `AP=0.4613`, `O/E=1.0320`; `seca` `AP=0.2470`, `O/E=0.6320`. Frente a líneas base: Climatología `AP=0.2948`, Persistencia `AP=0.2031`.
+- **Limitaciones clave:** (1) **Hueco de `2024`:** no existe en ninguna fuente SGR ni MIT; el panel `2025–2026` parte con historia propia desde `2024-12-30` (`test_externo_no_cruza_hueco_2024`); (2) **Cambios de registro:** saltos en `2012` (`1575 → 3653` eventos únicos; `2394` duplicados concentrados en 2012) y `2023` (`5430 → 9064`), además del pico extremo de incendios en `2026-07..08`; (3) **Cantones posteriores a 2010:** `Quinsaloma` (2007) y `La Concordia` (2007, homologado a `2302` desde 2010) ya figuran en la serie, las 3 Zonas No Delimitadas se reasignan vía `cod_canton_declarado`, y `Sevilla Don Bosco` (2024) cae dentro de `Morona` (`1401`).
+
+---
+
+## Histórico: versión inicial `v1` (`@previous`, respaldo de rollback) y experimentos M2
+
+La primera entrega (`v1`, `finalista-blend-trial027`, actualmente marcada como **`@previous`** para rollback) se entrenó sobre `2025-01..2026-04` (`19360` filas, `220` cantones, `64` features SGR+MIT). Comparación de CV generada por API (`mlflow.search_runs`) sobre `train` y `val` sin acceso a `test` ([`mlflow/evidence/comparison.csv`](mlflow/evidence/comparison.csv), [`mlflow/evidence/comparison.md`](mlflow/evidence/comparison.md)):
 
 | Run | Etapa | Familia | CV-AP ± std | CV AUC | CV LogLoss | OOF O/E | OOF ECE | Val AP | Tamaño (MB) |
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|
@@ -86,39 +120,7 @@ Definición de estación (`gold.py`): `lluviosa` si el mes ISO ∈ `{1, 2, 3, 4,
 #### Estado de la ventana septiembre–diciembre 2026 (`EVENT_ADV_HOST`)
 
 - **Estado:** **NO DISPONIBLE (capa sin registros posteriores a `2026-09-01` + servidor SGR caído).** En la descarga verificada el `2026-12-05` (`11810` eventos), la capa `EVENT_ADV_HOST` solo contenía eventos entre `2025-01-01` y `2026-09-01` (con un único evento en septiembre de 2026), por lo que ya no existía una serie poblada de septiembre a diciembre de 2026; además, desde el `2026-12-18` el servidor `sgrportal.gestionderiesgos.gob.ec` falló por *timeout* TCP en **14 intentos consecutivos durante 3 horas** (`01:53:45` a `04:53:45` ECT; [`mlflow/evidence/blind_fetch_log.json`](mlflow/evidence/blind_fetch_log.json)), tras haber descargado MIT (`95` filas saneadas) y Open-Meteo ERA5 (`45/45` lotes hasta `2026-12-17`).
-- Conforme al protocolo, **no** se sustituyó la etiqueta por solo MIT; la evaluación ciega multianual real se realizó en la **Fase M3** sobre la base histórica pública SGR `2010–2023`.
-
----
-
-## Fase M3: modelo `v2` con historia SGR `2010–2023`, test ciego `2022–2023` y test externo `2025–2026`
-
-Para disponer de un test ciego multianual nunca visto y entrenar sobre múltiples épocas secas y húmedas (~10 ciclos anuales), se incorporó la base histórica pública SGR `2010–2023` (`Base_Eventos_2010_2023.xlsx`, Nextcloud SGR, `66046` filas crudas → `63594` únicos tras eliminar `2452` duplicados exactos, `0` IDs repetidos; [`mlflow/evidence/m3_sgr_hist_report.json`](mlflow/evidence/m3_sgr_hist_report.json)) junto con lluvia ERA5 `2009–2023` (`45/45` lotes). El join espacial sobre los `221` cantones oficiales (excluyendo las 3 Zonas No Delimitadas de `geoBoundaries`, que pasan al fallback por código cantonal declarado) asigna `99.76 %` (`63443`) por punto en polígono, `0.24 %` (`151`) por `cod_canton_declarado` y `0 %` (`0`) perdidos.
-
-### Comparación `v1` frente a `v2` (experimentos separados y test externo común)
-
-| Modelo / evaluación | Periodo y datos | #Cantones / #Feat | Etiqueta | CV-AP ± std | Test AP (IC 95 %) | Test ROC-AUC | Test Brier | Test O/E | Test ECE | Test p@10 |
-|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
-| **`v1` `@candidate`** *(test propio no ciego)* | Train+Val `2025-01..2026-04`; Test `2026-05..08` | 220 / 64 | SGR + MIT (`y_afectacion`) | 0.3820 ± 0.0961 (4 folds) | 0.2298 `[0.1533, 0.3154]` | 0.8659 | 0.0238 | 0.5827 | 0.0193 | 0.2059 |
-| **`v2` `@challenger`** *(test ciego `2022–2023`)* | Train `2010–2019`; Val `2020–2021`; Test `2022–2023` | 221 / 61 | SGR-only (`y_vial_sgr`) | 0.3675 ± 0.0488 (6 folds anuales) | **0.3627** `[0.3284, 0.3965]` | **0.8520** | **0.0511** | **1.0812** | **0.0055** | **0.3663** |
-| **`v2` `@challenger`** *(test externo `2025–2026`)* | Entrenado `2010–2021`; Test `2024-12-30..2026-08-24` | 221 / 61 | SGR-only (`y_vial_sgr`) | — | **0.4263** `[0.3724, 0.4786]` | **0.8626** | **0.0577** | **0.9388** | **0.0061** | **0.3908** |
-
-> **Por qué `v1` y `v2` en su propio test no son comparables directamente:** (1) `v1` incluye eventos del MIT (ausentes antes de 2025), (2) `v1` evalúa en 17 semanas de época seca no ciegas (`prev = 0.0270`) mientras `v2` evalúa en 104 semanas ciegas de 2 años completos (`prev = 0.0664`), y (3) la definición histórica de SGR usa `(m_vias_afectadas > 0) | cat_via_orden | via_alterna_informada` (en `2010–2023` `CATEGORIA DE VIA` venía en `0` en >5 700 eventos con metros > 0; en `2025–2026` `categoriadelavia.notna()` concuerda al 100 % con la fórmula histórica).
-
-#### Comparación directa en el mismo periodo y misma etiqueta (`2026-05-04`..`2026-08-24`, SGR-only, `220` cantones, `93` positivos)
-
-Evaluando **`v1` `@candidate` sin reentrenar** y **`v2` `@challenger`** sobre exactamente las mismas `3740` filas y la misma etiqueta SGR-only (`prev = 0.0249`; [`mlflow/evidence/ext_test_once.json`](mlflow/evidence/ext_test_once.json)):
-
-| Modelo (`2026-05-04..2026-08-24`, SGR-only) | AP (IC 95 %) | ROC-AUC | Brier | LogLoss | O/E | ECE | precision@10 |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| **`v2` `@challenger`** *(entrenado 2010–2021)* | **0.2359** `[0.1457, 0.3474]` | 0.8709 | 0.0232 | 0.0981 | 0.4894 | 0.0259 | **0.1941** |
-| **`v1` `@candidate`** *(entrenado 2025-01..2026-04)* | 0.2313 `[0.1502, 0.3231]` | **0.8754** | **0.0222** | **0.0954** | **0.5366** | **0.0215** | 0.1824 |
-
-#### Desglose del test ciego `2022–2023` y test externo `2025–2026` de `v2` ([`mlflow/evidence/hist_test_once.json`](mlflow/evidence/hist_test_once.json), [`mlflow/evidence/ext_test_once.json`](mlflow/evidence/ext_test_once.json))
-
-- **Selección en CV anual `2016–2021` ([`mlflow/evidence/hist_selection.json`](mlflow/evidence/hist_selection.json), [`mlflow/evidence/hist_comparison.md`](mlflow/evidence/hist_comparison.md)):** `finalista-blend-trial007` (`CV-AP = 0.3675 ± 0.0488`, `CV ROC-AUC = 0.8729`, `OOF O/E = 0.9298`, `OOF ECE = 0.0072`) superó a `baseline-climatologia` cantón × semana del año (`0.2790`) y `baseline-persistencia` (`0.1378`), desempatando por menor `model_size_mb` (`4.27 MB` vs `31.37 MB` de `finalista-rf-trial000`). Se sirve el mismo modelo entrenado en `2010–2021` (`platt_a = 0.9917`, `platt_b = -0.1130`) sin reentrenar en `2023` para evitar el salto de registro de 2023 y preservar paridad 1:1 con las métricas evaluadas.
-- **Test ciego `2022–2023` por año y estación:** `2022` (`prev=0.0561`) `AP=0.3950`, `O/E=0.9725`, `ECE=0.0036`; `2023` (`prev=0.0766`) `AP=0.3398`, `O/E=1.1777`, `ECE=0.0125`; `lluviosa` (`prev=0.1097`) `AP=0.4072`, `O/E=1.1111`; `seca` (`prev=0.0370`) `AP=0.2642`, `O/E=1.0258` (`seca × sierra` `AP=0.3288`, `seca × amazonia` `AP=0.1913`, `seca × costa` `AP=0.1521`). Frente a líneas base en `2022–2023`: Climatología `AP=0.2694`, Persistencia `AP=0.1320`.
-- **Test externo `2025–2026` SGR-only por año y estación (`87` semanas):** `2025` (`prev=0.0818`) `AP=0.4316`, `O/E=0.9696`; `2026` (`prev=0.0772`) `AP=0.4197`, `O/E=0.8941`; `lluviosa` `AP=0.4613`, `O/E=1.0320`; `seca` `AP=0.2470`, `O/E=0.6320`. Frente a líneas base: Climatología `AP=0.2948`, Persistencia `AP=0.2031`.
-- **Limitaciones clave:** (1) **Hueco de `2024`:** no existe en ninguna fuente SGR ni MIT; el panel `2025–2026` parte con historia propia desde `2024-12-30` (`test_externo_no_cruza_hueco_2024`); (2) **Cambios de registro:** saltos en `2012` (`1575 → 3653` eventos únicos; `2394` duplicados concentrados en 2012) y `2023` (`5430 → 9064`), además del pico extremo de incendios en `2026-07..08`; (3) **Cantones posteriores a 2010:** `Quinsaloma` (2007) y `La Concordia` (2007, homologado a `2302` desde 2010) ya figuran en la serie, las 3 Zonas No Delimitadas se reasignan vía `cod_canton_declarado`, y `Sevilla Don Bosco` (2024) cae dentro de `Morona` (`1401`).
+- Conforme al protocolo, **no** se sustituyó la etiqueta por solo MIT; la evaluación ciega multianual real se realizó con la base histórica SGR `2010–2023` (`v2`).
 
 ---
 
@@ -160,8 +162,8 @@ Los directorios `data/bronze/`, `data/silver/`, `data/gold/` y `mlflow/tracking/
 
 ## Modelo, MLflow y manifiesto de release
 
-- **Registro:** `afectacion-vial-canton-semana` **`v1` `@candidate`** (`run_id` `78aee2dab9374a2985facd0627a1451e`) y **`v2` `@challenger`** (`run_id` `70a4ccd3ed7b461c8128651649b5bb17`, etiquetas `data=sgr_hist_2010_2023`, `label=y_vial_sgr`).
-- **Manifiesto de release ([`release/manifest.json`](release/manifest.json), `v2` en esta rama):** generado por [`scripts/prepare_release.py`](scripts/prepare_release.py) desde [`mlflow/export_v2/`](mlflow/export_v2/), fija `code_commit` (`58ef131c2e4398ff29f994f0957f846896997aeb`), hashes `datasets_sha256` (`gold_panel=249a32da...`), `model_sha256` (`3dbd8a9a1ffa63d4eedf5b4f173c8ef77971e0581e6220c29a69307e8369192d`), `canton_features_sha256` (`c543d8731663cace8f6da974144e7a7961d6bc0fb47574e5b8e6a656002ff744`), parámetros de calibración (`platt_a=0.99171672`, `platt_b=-0.11300299`, `calib_frac=0.25`) y las 8 dependencias exactas de [`requirements-serve.txt`](requirements-serve.txt).
+- **Registro:** `afectacion-vial-canton-semana` **`v2` `@candidate`** (`run_id` `70a4ccd3ed7b461c8128651649b5bb17`, etiquetas `data=sgr_hist_2010_2023`, `label=y_vial_sgr`; promovido desde `@challenger`) y **`v1` `@previous`** (`run_id` `78aee2dab9374a2985facd0627a1451e`, respaldo de rollback).
+- **Manifiesto de release ([`release/manifest.json`](release/manifest.json), `v2`):** generado por [`scripts/prepare_release.py`](scripts/prepare_release.py) desde [`mlflow/export_v2/`](mlflow/export_v2/), fija `code_commit` (`58ef131c2e4398ff29f994f0957f846896997aeb`), hashes `datasets_sha256` (`gold_panel=249a32da...`), `model_sha256` (`3dbd8a9a1ffa63d4eedf5b4f173c8ef77971e0581e6220c29a69307e8369192d`), `canton_features_sha256` (`c543d8731663cace8f6da974144e7a7961d6bc0fb47574e5b8e6a656002ff744`), parámetros de calibración (`platt_a=0.99171672`, `platt_b=-0.11300299`, `calib_frac=0.25`) y las 8 dependencias exactas de [`requirements-serve.txt`](requirements-serve.txt).
 
 ### Levantar y detener el servidor local de MLflow (auditoría del tracking)
 

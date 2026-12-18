@@ -54,7 +54,7 @@ GOLD_PANEL_HIST = GOLD / "panel_hist_2010_2023.csv"
 GOLD_PANEL_EXT = GOLD / "panel_ext_2025_2026_sgr.csv"
 EXPORT_V2 = MLFLOW_DIR / "export_v2"
 EXPERIMENT_HIST = "taller2-historico-2010-2023"
-ALIAS_CHALLENGER = "challenger"
+ALIAS_CHALLENGER = "challenger"  # alias temporal de M3 previo a promoción a candidate
 ZND_NAMES = {"EL PIEDRERO", "LAS GOLONDRINAS", "MANGA DEL CURA"}
 
 SOURCES = {
@@ -84,6 +84,7 @@ COURSE = "USFQ MMIA 6024 MLOps"
 EXPERIMENT = "taller1-entrega-panel"
 REGISTERED_MODEL = "afectacion-vial-canton-semana"
 ALIAS = "candidate"
+ALIAS_PREVIOUS = "previous"
 PRIMARY_METRIC = "average_precision"
 FAMILIES = ("rf", "hgb", "logreg", "blend")
 CV_SPLITS = 4

@@ -1,11 +1,11 @@
 {
   "registered_model": "afectacion-vial-canton-semana",
   "model_version": "2",
-  "alias": "challenger",
+  "alias": "candidate",
   "run_id": "70a4ccd3ed7b461c8128651649b5bb17",
   "evaluation_run_id": "70a4ccd3ed7b461c8128651649b5bb17",
   "model_family": "blend",
-  "code_commit": "58ef131c2e4398ff29f994f0957f846896997aeb",
+  "code_commit": "f59b1ce8dac3283bd493fa7a84731a33da9eac9d",
   "datasets_sha256": {
     "gold_panel": "249a32dac0a4109f3d4048e3a73c71445421aea5a836b0fb2778931fa1819de3",
     "silver_sgr": "f78eba6def19da622c744b30db232c043b8955dc13a62a0f310ebecba656d580",
@@ -15,7 +15,7 @@
   "model_sha256": "3dbd8a9a1ffa63d4eedf5b4f173c8ef77971e0581e6220c29a69307e8369192d",
   "canton_features_sha256": "c543d8731663cace8f6da974144e7a7961d6bc0fb47574e5b8e6a656002ff744",
   "schema_sha256": "bff6036aca03f0d861f9028d5d6cdf9dbbb2568b095fd5f376bcde49eb4c9e6e",
-  "metadata_sha256": "6373bd787b1116908eee28eb8b741b84b686a941c390f98de683dd62f71e0ddd",
+  "metadata_sha256": "d2a85deb73cd067c87c5d22599e484d4222ba2d9a0c41d4a4443e1c0065c1c01",
   "input_example_sha256": "7922c03b89a24241a2176cc7a17f92d44ce10a54160975c8a0382f4377c6f70c",
   "platt_a": 0.991716723540512,
   "platt_b": -0.1130029874818475,
@@ -137,5 +137,5 @@
     "scipy": "1.18.1",
     "joblib": "1.6.0"
   },
-  "prepared_at_utc": "2026-12-18T17:05:10+00:00"
+  "prepared_at_utc": "2026-12-18T17:57:32+00:00"
 }

@@ -1,8 +1,8 @@
 {
-  "model_uri": "models:/afectacion-vial-canton-semana@challenger",
+  "model_uri": "models:/afectacion-vial-canton-semana@candidate",
   "registered_model": "afectacion-vial-canton-semana",
   "model_version": "2",
-  "alias": "challenger",
+  "alias": "candidate",
   "run_id": "70a4ccd3ed7b461c8128651649b5bb17",
   "run_name": "final-hist-finalista-blend-trial007",
   "model_family": "blend",
