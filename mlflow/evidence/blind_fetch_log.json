@@ -1,0 +1,123 @@
+{
+  "inicio": {
+    "utc": "2026-12-18T06:51:55+00:00",
+    "ect": "2026-12-18T01:51:55-05:00"
+  },
+  "blind_start": "2026-08-31",
+  "end_date": "2026-12-17",
+  "max_wait_seconds": 10800,
+  "status": "BLOQUEADO",
+  "mit": {
+    "filas_descargadas": 95,
+    "archivo": "data/bronze_blind/mit/mit_blind_sanitized.csv"
+  },
+  "open_meteo": {
+    "lotes": 45,
+    "start_date": "2026-08-31",
+    "end_date": "2026-12-17"
+  },
+  "sgr_intentos": [
+    {
+      "intento": 1,
+      "utc": "2026-12-18T06:53:45+00:00",
+      "ect": "2026-12-18T01:53:45-05:00",
+      "ok": false,
+      "error": "URLError: <urlopen error timed out>"
+    },
+    {
+      "intento": 2,
+      "utc": "2026-12-18T06:59:10+00:00",
+      "ect": "2026-12-18T01:59:10-05:00",
+      "ok": false,
+      "error": "URLError: <urlopen error timed out>"
+    },
+    {
+      "intento": 3,
+      "utc": "2026-12-18T07:09:35+00:00",
+      "ect": "2026-12-18T02:09:35-05:00",
+      "ok": false,
+      "error": "URLError: <urlopen error timed out>"
+    },
+    {
+      "intento": 4,
+      "utc": "2026-12-18T07:25:00+00:00",
+      "ect": "2026-12-18T02:25:00-05:00",
+      "ok": false,
+      "error": "URLError: <urlopen error timed out>"
+    },
+    {
+      "intento": 5,
+      "utc": "2026-12-18T07:40:25+00:00",
+      "ect": "2026-12-18T02:40:25-05:00",
+      "ok": false,
+      "error": "URLError: <urlopen error timed out>"
+    },
+    {
+      "intento": 6,
+      "utc": "2026-12-18T07:55:50+00:00",
+      "ect": "2026-12-18T02:55:50-05:00",
+      "ok": false,
+      "error": "URLError: <urlopen error timed out>"
+    },
+    {
+      "intento": 7,
+      "utc": "2026-12-18T08:11:15+00:00",
+      "ect": "2026-12-18T03:11:15-05:00",
+      "ok": false,
+      "error": "URLError: <urlopen error timed out>"
+    },
+    {
+      "intento": 8,
+      "utc": "2026-12-18T08:26:40+00:00",
+      "ect": "2026-12-18T03:26:40-05:00",
+      "ok": false,
+      "error": "URLError: <urlopen error timed out>"
+    },
+    {
+      "intento": 9,
+      "utc": "2026-12-18T08:42:05+00:00",
+      "ect": "2026-12-18T03:42:05-05:00",
+      "ok": false,
+      "error": "URLError: <urlopen error timed out>"
+    },
+    {
+      "intento": 10,
+      "utc": "2026-12-18T08:57:30+00:00",
+      "ect": "2026-12-18T03:57:30-05:00",
+      "ok": false,
+      "error": "URLError: <urlopen error timed out>"
+    },
+    {
+      "intento": 11,
+      "utc": "2026-12-18T09:12:55+00:00",
+      "ect": "2026-12-18T04:12:55-05:00",
+      "ok": false,
+      "error": "URLError: <urlopen error timed out>"
+    },
+    {
+      "intento": 12,
+      "utc": "2026-12-18T09:28:20+00:00",
+      "ect": "2026-12-18T04:28:20-05:00",
+      "ok": false,
+      "error": "URLError: <urlopen error timed out>"
+    },
+    {
+      "intento": 13,
+      "utc": "2026-12-18T09:43:45+00:00",
+      "ect": "2026-12-18T04:43:45-05:00",
+      "ok": false,
+      "error": "URLError: <urlopen error timed out>"
+    },
+    {
+      "intento": 14,
+      "utc": "2026-12-18T09:53:45+00:00",
+      "ect": "2026-12-18T04:53:45-05:00",
+      "ok": false,
+      "error": "URLError: <urlopen error timed out>"
+    }
+  ],
+  "fin": {
+    "utc": "2026-12-18T09:54:10+00:00",
+    "ect": "2026-12-18T04:54:10-05:00"
+  }
+}

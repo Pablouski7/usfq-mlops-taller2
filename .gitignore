@@ -10,3 +10,6 @@ entrega/
 mlflow/local/
 mlflow/server.log
 src/notebooks/.ipynb_checkpoints/
+data/bronze_blind/
+data/silver_blind/
+data/gold_blind/
