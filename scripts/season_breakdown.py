@@ -31,9 +31,9 @@ from taller1.models.pipelines import build_pipeline, to_float  # noqa: E402
 from taller1.utils import md_table  # noqa: E402
 
 
-def _group_metrics(df: pd.DataFrame, p: np.ndarray, group_col: str | list[str]) -> list[dict]:
+def _group_metrics(df: pd.DataFrame, p: np.ndarray, group_col: str | list[str], target: str = TARGET) -> list[dict]:
     rows = []
-    y_all = df[TARGET].to_numpy().astype(int)
+    y_all = df[target].to_numpy().astype(int)
     for key, idx in df.groupby(group_col, sort=True).indices.items():
         y = y_all[idx]
         pk = p[idx]

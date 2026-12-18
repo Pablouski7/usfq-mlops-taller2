@@ -59,7 +59,7 @@ def comparison_table():
     return df.sort_values(["stage", "cv_ap_mean"], ascending=[True, False]).reset_index(drop=True)
 
 
-def choose(df, k=TIE_STD_K):
+def choose(df, k=TIE_STD_K, fold_cols=FOLD_COLS):
     base = float(df.loc[df["stage"] == "baseline", "cv_ap_mean"].max())
     models = df[df["stage"].isin(["sweep", "finalist"])]
     best = models.sort_values("cv_ap_mean", ascending=False).groupby("family", sort=False).head(1)
@@ -75,12 +75,12 @@ def choose(df, k=TIE_STD_K):
     if len(valid) > 1:
         second = valid.iloc[1]
         delta_ap_mean = float(top["cv_ap_mean"]) - float(second["cv_ap_mean"])
-        has_folds = all(c in valid.columns for c in FOLD_COLS) and bool(
-            valid.iloc[:2][list(FOLD_COLS)].notna().all().all()
+        has_folds = all(c in valid.columns for c in fold_cols) and bool(
+            valid.iloc[:2][list(fold_cols)].notna().all().all()
         )
         if has_folds:
-            f_top = top[list(FOLD_COLS)].to_numpy(dtype=float)
-            f_sec = second[list(FOLD_COLS)].to_numpy(dtype=float)
+            f_top = top[list(fold_cols)].to_numpy(dtype=float)
+            f_sec = second[list(fold_cols)].to_numpy(dtype=float)
             diff = f_top - f_sec
             delta_ap_std_pareada = float(np.std(diff, ddof=1))
             umbral = float(k * delta_ap_std_pareada)

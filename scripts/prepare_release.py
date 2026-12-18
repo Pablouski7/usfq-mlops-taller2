@@ -30,11 +30,11 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
-def prepare(export_dir: Path = EXPORT_DIR, release_dir: Path = DEFAULT_RELEASE_DIR) -> dict:
+def prepare(export_dir: Path = EXPORT_DIR, release_dir: Path = DEFAULT_RELEASE_DIR, gold_panel: Path = GOLD_PANEL) -> dict:
     meta = json.loads((export_dir / "metadata.json").read_text(encoding="utf-8"))
-    if not GOLD_PANEL.exists():
-        raise FileNotFoundError(f"Falta {GOLD_PANEL}; recupere con `dvc pull data/gold.dvc`")
-    gold_sha = sha256_file(GOLD_PANEL)
+    if not gold_panel.exists():
+        raise FileNotFoundError(f"Falta {gold_panel}; recupere con `dvc pull data/gold.dvc`")
+    gold_sha = sha256_file(gold_panel)
     expected_gold_sha = meta["datasets_sha256"]["gold_panel"]
     if gold_sha != expected_gold_sha:
         raise ValueError(f"SHA-256 de gold no coincide: {gold_sha} != {expected_gold_sha}")
@@ -114,7 +114,9 @@ def verify_release(release_dir: Path = DEFAULT_RELEASE_DIR) -> dict:
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--verify-only", action="store_true", help="solo verifica hashes de release/ contra manifest.json")
+    ap.add_argument("--export-dir", type=Path, default=EXPORT_DIR)
     ap.add_argument("--release-dir", type=Path, default=DEFAULT_RELEASE_DIR)
+    ap.add_argument("--gold-panel", type=Path, default=GOLD_PANEL)
     args = ap.parse_args()
 
     if args.verify_only:
@@ -124,7 +126,7 @@ def main():
             f"model_sha256={m['model_sha256'][:12]}... verificado"
         )
     else:
-        m = prepare(release_dir=args.release_dir)
+        m = prepare(export_dir=args.export_dir, release_dir=args.release_dir, gold_panel=args.gold_panel)
         verify_release(args.release_dir)
         print(
             f"Release preparado y verificado en {args.release_dir}: "
