@@ -64,9 +64,10 @@ def log_eval_artifacts(df, y, p, ctx):
                      "n": int(len(y)), "positivos": int(y.sum())}, f"eval/{ctx}_detalle.json")
 
 
-def log_datasets(frames: dict):
+def log_datasets(frames: dict, features: list[str] | None = None):
     """frames = {'train': df, 'validation': df, ...}; registra cada dataset (con digest) como input del run."""
     from taller1.data.gold import FEATURES_MAIN, TARGET
+    cols = list(features or FEATURES_MAIN) + [TARGET]
     for ctx, df in frames.items():
-        ds = mlflow.data.from_pandas(df[FEATURES_MAIN + [TARGET]], name=f"panel-{ctx}", targets=TARGET)
+        ds = mlflow.data.from_pandas(df[cols], name=f"panel-{ctx}", targets=TARGET)
         mlflow.log_input(ds, context=ctx)
