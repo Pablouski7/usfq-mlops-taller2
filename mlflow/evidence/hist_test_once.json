@@ -1,0 +1,1006 @@
+{
+  "modelo_nombre": "finalista-blend-trial007",
+  "seleccion_run_id": "1a15991cf427456b83be1f2e61181c24",
+  "family": "blend",
+  "params": {
+    "hgb_l2_regularization": 6.978281265126034,
+    "hgb_learning_rate": 0.08158812228791566,
+    "hgb_max_depth": 5,
+    "hgb_max_iter": 250,
+    "hgb_min_samples_leaf": 40,
+    "logreg_C": 0.1864724270356296,
+    "w": 0.4739417822102108
+  },
+  "features": [
+    "y_lag1",
+    "y_lag2",
+    "y_lag3",
+    "y_lag4",
+    "y_sum4",
+    "y_sum12",
+    "vial_sum4",
+    "vial_sum12",
+    "nov_lag1",
+    "nov_sum4",
+    "nov_sum12",
+    "tasa_hist",
+    "hist_sem",
+    "mes_sin",
+    "mes_cos",
+    "sem_sin",
+    "sem_cos",
+    "lluviosa",
+    "rain_lag1",
+    "rainmax_lag1",
+    "rain_acc2",
+    "rain_acc4",
+    "lon_c",
+    "lat_c",
+    "region",
+    "provincia",
+    "tasa_hist_hier",
+    "prov_rate_hist",
+    "morf_nov_sum4",
+    "inc_sum4",
+    "restr_sum4",
+    "y_ewm4",
+    "log_weeks_since_y",
+    "prov_y_lag1_loo",
+    "prov_y_rate4_loo",
+    "prov_rain_lag1_loo",
+    "reg_y_rate4",
+    "nat_y_rate4",
+    "knn5_y_lag1",
+    "knn5_y_rate4",
+    "knn5_tasa_hier",
+    "knn5_rain_lag1",
+    "rain_lag1_fix",
+    "rainmax_lag1_fix",
+    "rain_acc2_fix",
+    "rain_acc4_fix",
+    "rain_anom_ratio",
+    "rain_acc4_ratio",
+    "rain_log1p_lag1",
+    "rain_log1p_acc4",
+    "amazonia_f_sin1",
+    "amazonia_f_cos1",
+    "sierra_f_sin1",
+    "sierra_f_cos1",
+    "costa_f_sin1",
+    "costa_f_cos1",
+    "y_ewm12",
+    "y_rate4",
+    "y_rate12",
+    "vial_ewm4",
+    "logit_tasa_hier"
+  ],
+  "n_features": 61,
+  "fitted_on": "train+val (2010-2021)",
+  "platt_a": 0.991716723540512,
+  "platt_b": -0.1130029874818475,
+  "calib_frac": 0.25,
+  "n_test": 22984,
+  "pos_test": 1525,
+  "semanas_test": 104,
+  "prevalencia_por_particion": {
+    "test": 0.066350504698921,
+    "train": 0.043902693219617685,
+    "val": 0.0570566688213747
+  },
+  "prevalencia_2022_2023_por_anio_estacion": [
+    {
+      "anio": 2022,
+      "estacion": "lluviosa",
+      "filas": 4641,
+      "positivos": 443,
+      "prevalencia": 0.0955
+    },
+    {
+      "anio": 2022,
+      "estacion": "seca",
+      "filas": 6851,
+      "positivos": 202,
+      "prevalencia": 0.0295
+    },
+    {
+      "anio": 2023,
+      "estacion": "lluviosa",
+      "filas": 4641,
+      "positivos": 575,
+      "prevalencia": 0.1239
+    },
+    {
+      "anio": 2023,
+      "estacion": "seca",
+      "filas": 6851,
+      "positivos": 305,
+      "prevalencia": 0.0445
+    }
+  ],
+  "modelo": {
+    "test_average_precision": 0.3626981162178534,
+    "test_roc_auc": 0.8519946004542402,
+    "test_brier": 0.051055410922597556,
+    "test_logloss": 0.18461971103812122,
+    "test_oe": 1.0812140587695485,
+    "test_slope": 0.9681749774135805,
+    "test_ece": 0.0055358726401034675,
+    "test_prevalencia": 0.066350504698921,
+    "test_precision_at_10": 0.36634615384615393,
+    "ap_ic95": [
+      0.3284413896517104,
+      0.39650823105866057
+    ],
+    "ap_por_region": {
+      "amazonia": 0.19421126923453091,
+      "costa": 0.3271876683465573,
+      "insular": NaN,
+      "sierra": 0.4300093199421297
+    },
+    "por_estacion": [
+      {
+        "segmento": "lluviosa",
+        "n": 9282,
+        "positivos": 1018,
+        "prevalencia": 0.10967463908640379,
+        "ap": 0.4071948385721785,
+        "roc_auc": 0.8128247451012462,
+        "logloss": 0.2764339581745138,
+        "oe": 1.1111179581017094,
+        "slope": 0.949091837480276,
+        "ece": 0.011520127682685167
+      },
+      {
+        "segmento": "seca",
+        "n": 13702,
+        "positivos": 507,
+        "prevalencia": 0.03700189753320683,
+        "ap": 0.264195508149792,
+        "roc_auc": 0.8547576072162892,
+        "logloss": 0.12242296297798427,
+        "oe": 1.0257818136236851,
+        "slope": 0.9587087004493883,
+        "ece": 0.004581510004984413
+      }
+    ],
+    "por_region": [
+      {
+        "segmento": "amazonia",
+        "n": 4264,
+        "positivos": 276,
+        "prevalencia": 0.0647279549718574,
+        "ap": 0.19421126923453091,
+        "roc_auc": 0.7730910121669355,
+        "logloss": 0.21098439135461378,
+        "oe": 0.8382831079304225,
+        "slope": 0.9186051923263688,
+        "ece": 0.012799123547695085
+      },
+      {
+        "segmento": "costa",
+        "n": 8944,
+        "positivos": 383,
+        "prevalencia": 0.042822003577817534,
+        "ap": 0.3271876683465573,
+        "roc_auc": 0.8740822657122301,
+        "logloss": 0.13017156135455707,
+        "oe": 1.2768539699733523,
+        "slope": 1.0339714687483132,
+        "ece": 0.010046787383676963
+      },
+      {
+        "segmento": "insular",
+        "n": 312,
+        "positivos": 0,
+        "prevalencia": 0.0,
+        "ap": NaN,
+        "roc_auc": NaN,
+        "logloss": NaN,
+        "oe": 0.0,
+        "slope": NaN,
+        "ece": 0.004241555335878174
+      },
+      {
+        "segmento": "sierra",
+        "n": 9464,
+        "positivos": 866,
+        "prevalencia": 0.09150464919695689,
+        "ap": 0.4300093199421297,
+        "roc_auc": 0.8476857231420165,
+        "logloss": 0.23014363592664197,
+        "oe": 1.1103592281403225,
+        "slope": 0.956769783176699,
+        "ece": 0.010243840018906764
+      }
+    ],
+    "por_estacion_region": [
+      {
+        "segmento": "lluviosa × amazonia",
+        "n": 1722,
+        "positivos": 122,
+        "prevalencia": 0.07084785133565621,
+        "ap": 0.20424778712704691,
+        "roc_auc": 0.7684887295081968,
+        "logloss": 0.2287417872706837,
+        "oe": 0.7343086880886249,
+        "slope": 0.9610015399341453,
+        "ece": 0.02563453064469354
+      },
+      {
+        "segmento": "lluviosa × costa",
+        "n": 3612,
+        "positivos": 303,
+        "prevalencia": 0.08388704318936877,
+        "ap": 0.37087655015417137,
+        "roc_auc": 0.8121644440055973,
+        "logloss": 0.23161323960360877,
+        "oe": 1.278677718783824,
+        "slope": 0.9899329886994168,
+        "ece": 0.019960613396677554
+      },
+      {
+        "segmento": "lluviosa × insular",
+        "n": 126,
+        "positivos": 0,
+        "prevalencia": 0.0,
+        "ap": NaN,
+        "roc_auc": NaN,
+        "logloss": NaN,
+        "oe": 0.0,
+        "slope": NaN,
+        "ece": 0.006854500218341187
+      },
+      {
+        "segmento": "lluviosa × sierra",
+        "n": 3822,
+        "positivos": 593,
+        "prevalencia": 0.15515436944008373,
+        "ap": 0.47007420681306494,
+        "roc_auc": 0.8018197229262423,
+        "logloss": 0.3491658311882435,
+        "oe": 1.1576955379644307,
+        "slope": 0.9159586602625478,
+        "ece": 0.02345290851653937
+      },
+      {
+        "segmento": "seca × amazonia",
+        "n": 2542,
+        "positivos": 154,
+        "prevalencia": 0.06058221872541306,
+        "ap": 0.19132354262397544,
+        "roc_auc": 0.7775185451064849,
+        "logloss": 0.19895518766953416,
+        "oe": 0.9441960763881292,
+        "slope": 0.9342174367949155,
+        "ece": 0.012370762751765426
+      },
+      {
+        "segmento": "seca × costa",
+        "n": 5332,
+        "positivos": 80,
+        "prevalencia": 0.015003750937734433,
+        "ap": 0.1521219531223041,
+        "roc_auc": 0.870206587966489,
+        "logloss": 0.0614530051213285,
+        "oe": 1.2699934340741899,
+        "slope": 1.1394517244283242,
+        "ece": 0.005188732390197597
+      },
+      {
+        "segmento": "seca × insular",
+        "n": 186,
+        "positivos": 0,
+        "prevalencia": 0.0,
+        "ap": NaN,
+        "roc_auc": NaN,
+        "logloss": NaN,
+        "oe": 0.0,
+        "slope": NaN,
+        "ece": 0.0024714958993709724
+      },
+      {
+        "segmento": "seca × sierra",
+        "n": 5642,
+        "positivos": 273,
+        "prevalencia": 0.04838709677419355,
+        "ap": 0.3287870971765742,
+        "roc_auc": 0.8400934137570383,
+        "logloss": 0.14951569720104088,
+        "oe": 1.019785753979853,
+        "slope": 0.9465249760620198,
+        "ece": 0.007583916040019705
+      }
+    ],
+    "por_anio": [
+      {
+        "segmento": "2022",
+        "n": 11492,
+        "positivos": 645,
+        "prevalencia": 0.05612600069613644,
+        "ap": 0.39497254740279925,
+        "roc_auc": 0.8702414056542624,
+        "logloss": 0.155687255565355,
+        "oe": 0.9724748035972871,
+        "slope": 1.0305971587077942,
+        "ece": 0.003551020469889905
+      },
+      {
+        "segmento": "2023",
+        "n": 11492,
+        "positivos": 880,
+        "prevalencia": 0.07657500870170554,
+        "ap": 0.3398284710008313,
+        "roc_auc": 0.8344126931775349,
+        "logloss": 0.2135521665108874,
+        "oe": 1.1777376804266193,
+        "slope": 0.9186648256884159,
+        "ece": 0.012547533466165125
+      }
+    ]
+  },
+  "modelo_sin_calibrar": {
+    "test_average_precision": 0.3626981162178534,
+    "test_roc_auc": 0.8519946004542402,
+    "test_brier": 0.05104663228379347,
+    "test_logloss": 0.18438789622487586,
+    "test_oe": 1.0044303421997682,
+    "test_slope": 0.960155316414505,
+    "test_ece": 0.004053663935845977,
+    "test_prevalencia": 0.066350504698921,
+    "test_precision_at_10": 0.36634615384615393,
+    "ap_ic95": [
+      0.3284413896517104,
+      0.39650823105866057
+    ],
+    "ap_por_region": {
+      "amazonia": 0.19421126923453091,
+      "costa": 0.3271876683465573,
+      "insular": NaN,
+      "sierra": 0.4300093199421297
+    },
+    "por_estacion": [
+      {
+        "segmento": "lluviosa",
+        "n": 9282,
+        "positivos": 1018,
+        "prevalencia": 0.10967463908640379,
+        "ap": 0.4071948385721785,
+        "roc_auc": 0.8128247451012462,
+        "logloss": 0.27576040666549845,
+        "oe": 1.0334544892115387,
+        "slope": 0.9412302474049834,
+        "ece": 0.0072114860966156664
+      },
+      {
+        "segmento": "seca",
+        "n": 13702,
+        "positivos": 507,
+        "prevalencia": 0.03700189753320683,
+        "ap": 0.264195508149792,
+        "roc_auc": 0.8547576072162892,
+        "logloss": 0.12249038915219602,
+        "oe": 0.9508132622057298,
+        "slope": 0.9507674512394493,
+        "ece": 0.004963906431828074
+      }
+    ],
+    "por_region": [
+      {
+        "segmento": "amazonia",
+        "n": 4264,
+        "positivos": 276,
+        "prevalencia": 0.0647279549718574,
+        "ap": 0.19421126923453091,
+        "roc_auc": 0.7730910121669355,
+        "logloss": 0.21254827248933364,
+        "oe": 0.7737129936251157,
+        "slope": 0.9109961315612087,
+        "ece": 0.019044128818309924
+      },
+      {
+        "segmento": "costa",
+        "n": 8944,
+        "positivos": 383,
+        "prevalencia": 0.042822003577817534,
+        "ap": 0.3271876683465573,
+        "roc_auc": 0.8740822657122301,
+        "logloss": 0.12941253003609304,
+        "oe": 1.182626231367444,
+        "slope": 1.0254067957341493,
+        "ece": 0.007504570746911271
+      },
+      {
+        "segmento": "insular",
+        "n": 312,
+        "positivos": 0,
+        "prevalencia": 0.0,
+        "ap": NaN,
+        "roc_auc": NaN,
+        "logloss": NaN,
+        "oe": 0.0,
+        "slope": NaN,
+        "ece": 0.004549149926639398
+      },
+      {
+        "segmento": "sierra",
+        "n": 9464,
+        "positivos": 866,
+        "prevalencia": 0.09150464919695689,
+        "ap": 0.4300093199421297,
+        "roc_auc": 0.8476857231420165,
+        "logloss": 0.22958315538655108,
+        "oe": 1.035541705716668,
+        "slope": 0.948844594554562,
+        "ece": 0.008534261408522141
+      }
+    ],
+    "por_estacion_region": [
+      {
+        "segmento": "lluviosa × amazonia",
+        "n": 1722,
+        "positivos": 122,
+        "prevalencia": 0.07084785133565621,
+        "ap": 0.20424778712704691,
+        "roc_auc": 0.7684887295081968,
+        "logloss": 0.2316840013829874,
+        "oe": 0.6782607418783174,
+        "slope": 0.9530412985008769,
+        "ece": 0.033607333759468436
+      },
+      {
+        "segmento": "lluviosa × costa",
+        "n": 3612,
+        "positivos": 303,
+        "prevalencia": 0.08388704318936877,
+        "ap": 0.37087655015417137,
+        "roc_auc": 0.8121644440055973,
+        "logloss": 0.23011212894877575,
+        "oe": 1.184764560065413,
+        "slope": 0.9817331000776509,
+        "ece": 0.017369702579366975
+      },
+      {
+        "segmento": "lluviosa × insular",
+        "n": 126,
+        "positivos": 0,
+        "prevalencia": 0.0,
+        "ap": NaN,
+        "roc_auc": NaN,
+        "logloss": NaN,
+        "oe": 0.0,
+        "slope": NaN,
+        "ece": 0.007373270113413797
+      },
+      {
+        "segmento": "lluviosa × sierra",
+        "n": 3822,
+        "positivos": 593,
+        "prevalencia": 0.15515436944008373,
+        "ap": 0.47007420681306494,
+        "roc_auc": 0.8018197229262423,
+        "logloss": 0.34760580199244195,
+        "oe": 1.0811344552826658,
+        "slope": 0.9083715214541306,
+        "ece": 0.02086971577285939
+      },
+      {
+        "segmento": "seca × amazonia",
+        "n": 2542,
+        "positivos": 154,
+        "prevalencia": 0.06058221872541306,
+        "ap": 0.19132354262397544,
+        "roc_auc": 0.7775185451064849,
+        "logloss": 0.19958535936782626,
+        "oe": 0.8707964568904799,
+        "slope": 0.926479055492669,
+        "ece": 0.015010597083403208
+      },
+      {
+        "segmento": "seca × costa",
+        "n": 5332,
+        "positivos": 80,
+        "prevalencia": 0.015003750937734433,
+        "ap": 0.1521219531223041,
+        "roc_auc": 0.870206587966489,
+        "logloss": 0.06119667270814667,
+        "oe": 1.174596816994791,
+        "slope": 1.1300133307826437,
+        "ece": 0.004438792106870089
+      },
+      {
+        "segmento": "seca × insular",
+        "n": 186,
+        "positivos": 0,
+        "prevalencia": 0.0,
+        "ap": NaN,
+        "roc_auc": NaN,
+        "logloss": NaN,
+        "oe": 0.0,
+        "slope": NaN,
+        "ece": 0.0026360362517277073
+      },
+      {
+        "segmento": "seca × sierra",
+        "n": 5642,
+        "positivos": 273,
+        "prevalencia": 0.04838709677419355,
+        "ap": 0.3287870971765742,
+        "roc_auc": 0.8400934137570383,
+        "logloss": 0.14963233026643144,
+        "oe": 0.948643436184432,
+        "slope": 0.9386846480072049,
+        "ece": 0.007994186679400337
+      }
+    ],
+    "por_anio": [
+      {
+        "segmento": "2022",
+        "n": 11492,
+        "positivos": 645,
+        "prevalencia": 0.05612600069613644,
+        "ap": 0.39497254740279925,
+        "roc_auc": 0.8702414056542624,
+        "logloss": 0.15603480428084787,
+        "oe": 0.9040234785006652,
+        "slope": 1.0220604375238547,
+        "ece": 0.006019914170488338
+      },
+      {
+        "segmento": "2023",
+        "n": 11492,
+        "positivos": 880,
+        "prevalencia": 0.07657500870170554,
+        "ap": 0.3398284710008313,
+        "roc_auc": 0.8344126931775349,
+        "logloss": 0.2127409881689038,
+        "oe": 1.09344414115218,
+        "slope": 0.91105527096363,
+        "ece": 0.007768362283924968
+      }
+    ]
+  },
+  "persistencia": {
+    "test_average_precision": 0.13195161911383907,
+    "test_roc_auc": 0.6193992661568114,
+    "test_brier": 0.09306474068917509,
+    "test_logloss": 1.9286053635509153,
+    "test_oe": 1.022117962466488,
+    "test_slope": -89.25905213023437,
+    "test_ece": 0.0014357814131569918,
+    "test_prevalencia": 0.066350504698921,
+    "test_precision_at_10": 0.21923076923076928,
+    "ap_ic95": [
+      0.11297415634519654,
+      0.1515120163633225
+    ],
+    "ap_por_region": {
+      "amazonia": 0.08124812435415324,
+      "costa": 0.11477042726739126,
+      "insular": NaN,
+      "sierra": 0.17158633637222856
+    },
+    "por_estacion": [
+      {
+        "segmento": "lluviosa",
+        "n": 9282,
+        "positivos": 1018,
+        "prevalencia": 0.10967463908640379,
+        "ap": 0.1838343966874947,
+        "roc_auc": 0.6233069749351937,
+        "logloss": 2.9827928446952567,
+        "oe": 1.0387755102040817,
+        "slope": -85.73186488152419,
+        "ece": 0.004093945270415858
+      },
+      {
+        "segmento": "seca",
+        "n": 13702,
+        "positivos": 507,
+        "prevalencia": 0.03700189753320683,
+        "ap": 0.07405326847287876,
+        "roc_auc": 0.5912000466377124,
+        "logloss": 1.214478360195071,
+        "oe": 0.990234375,
+        "slope": -77.56424187763228,
+        "ece": 0.0003649102320829045
+      }
+    ],
+    "por_region": [
+      {
+        "segmento": "amazonia",
+        "n": 4264,
+        "positivos": 276,
+        "prevalencia": 0.0647279549718574,
+        "ap": 0.08124812435415324,
+        "roc_auc": 0.5531867341153897,
+        "logloss": 2.221044206773739,
+        "oe": 1.018450184501845,
+        "slope": -73.84631468972144,
+        "ece": 0.0011726078799249445
+      },
+      {
+        "segmento": "costa",
+        "n": 8944,
+        "positivos": 383,
+        "prevalencia": 0.042822003577817534,
+        "ap": 0.11477042726739126,
+        "roc_auc": 0.6281259692765448,
+        "logloss": 1.2465470747068292,
+        "oe": 1.0213333333333334,
+        "slope": -64.32722545280932,
+        "ece": 0.0008944543828264818
+      },
+      {
+        "segmento": "insular",
+        "n": 312,
+        "positivos": 0,
+        "prevalencia": 0.0,
+        "ap": NaN,
+        "roc_auc": NaN,
+        "logloss": NaN,
+        "oe": 0.0,
+        "slope": NaN,
+        "ece": 0.0
+      },
+      {
+        "segmento": "sierra",
+        "n": 9464,
+        "positivos": 866,
+        "prevalencia": 0.09150464919695689,
+        "ap": 0.17158633637222856,
+        "roc_auc": 0.6312902672999307,
+        "logloss": 2.5050101586729863,
+        "oe": 1.0236406619385343,
+        "slope": -81.44518583436673,
+        "ece": 0.0021132713440405737
+      }
+    ],
+    "por_estacion_region": [
+      {
+        "segmento": "lluviosa × amazonia",
+        "n": 1722,
+        "positivos": 122,
+        "prevalencia": 0.07084785133565621,
+        "ap": 0.09151413027862448,
+        "roc_auc": 0.5582530737704918,
+        "logloss": 2.2865392061956498,
+        "oe": 1.1090909090909091,
+        "slope": -54.27730612010655,
+        "ece": 0.006968641114982577
+      },
+      {
+        "segmento": "lluviosa × costa",
+        "n": 3612,
+        "positivos": 303,
+        "prevalencia": 0.08388704318936877,
+        "ap": 0.16347704353307238,
+        "roc_auc": 0.6316466642131121,
+        "logloss": 2.317884664164577,
+        "oe": 1.02020202020202,
+        "slope": -64.8410029302456,
+        "ece": 0.0016611295681063093
+      },
+      {
+        "segmento": "lluviosa × insular",
+        "n": 126,
+        "positivos": 0,
+        "prevalencia": 0.0,
+        "ap": NaN,
+        "roc_auc": NaN,
+        "logloss": NaN,
+        "oe": 0.0,
+        "slope": NaN,
+        "ece": 0.0
+      },
+      {
+        "segmento": "lluviosa × sierra",
+        "n": 3822,
+        "positivos": 593,
+        "prevalencia": 0.15515436944008373,
+        "ap": 0.2319563489564789,
+        "roc_auc": 0.6228524485885448,
+        "logloss": 4.023198132994247,
+        "oe": 1.0349040139616057,
+        "slope": -83.28273596916624,
+        "ece": 0.005232862375719516
+      },
+      {
+        "segmento": "seca × amazonia",
+        "n": 2542,
+        "positivos": 154,
+        "prevalencia": 0.06058221872541306,
+        "ap": 0.07437226094712009,
+        "roc_auc": 0.5492369857947748,
+        "logloss": 2.176676626520187,
+        "oe": 0.9565217391304348,
+        "slope": -62.52672816232198,
+        "ece": 0.002753737214791503
+      },
+      {
+        "segmento": "seca × costa",
+        "n": 5332,
+        "positivos": 80,
+        "prevalencia": 0.015003750937734433,
+        "ap": 0.035830111373997345,
+        "roc_auc": 0.5687166793602437,
+        "logloss": 0.5208022560419028,
+        "oe": 1.0256410256410255,
+        "slope": -31.379627287406464,
+        "ece": 0.00037509377344335966
+      },
+      {
+        "segmento": "seca × insular",
+        "n": 186,
+        "positivos": 0,
+        "prevalencia": 0.0,
+        "ap": NaN,
+        "roc_auc": NaN,
+        "logloss": NaN,
+        "oe": 0.0,
+        "slope": NaN,
+        "ece": 0.0
+      },
+      {
+        "segmento": "seca × sierra",
+        "n": 5642,
+        "positivos": 273,
+        "prevalencia": 0.04838709677419355,
+        "ap": 0.1051824814674868,
+        "roc_auc": 0.6131495623021047,
+        "logloss": 1.4765602405843894,
+        "oe": 1.0,
+        "slope": -61.52967338331487,
+        "ece": 0.0
+      }
+    ],
+    "por_anio": [
+      {
+        "segmento": "2022",
+        "n": 11492,
+        "positivos": 645,
+        "prevalencia": 0.05612600069613644,
+        "ap": 0.13589831993608376,
+        "roc_auc": 0.6353935607530535,
+        "logloss": 1.5995072067964984,
+        "oe": 1.0015527950310559,
+        "slope": -74.65622045221697,
+        "ece": 8.701705534285009e-05
+      },
+      {
+        "segmento": "2023",
+        "n": 11492,
+        "positivos": 880,
+        "prevalencia": 0.07657500870170554,
+        "ap": 0.13177082431569967,
+        "roc_auc": 0.6064862248569372,
+        "logloss": 2.257703520305333,
+        "oe": 1.0377358490566038,
+        "slope": -85.79313466573701,
+        "ece": 0.0027845457709711197
+      }
+    ]
+  },
+  "climatologia": {
+    "test_average_precision": 0.2694174269205597,
+    "test_roc_auc": 0.7920792758436027,
+    "test_brier": 0.055423712248724465,
+    "test_logloss": 0.23138441474858354,
+    "test_oe": 1.43794864953263,
+    "test_slope": 0.5101481253114156,
+    "test_ece": 0.02139102742263242,
+    "test_prevalencia": 0.066350504698921,
+    "test_precision_at_10": 0.32211538461538464,
+    "ap_ic95": [
+      0.2387761468866282,
+      0.3003542009743786
+    ],
+    "ap_por_region": {
+      "amazonia": 0.1553042755072616,
+      "costa": 0.24601407637300163,
+      "insular": NaN,
+      "sierra": 0.33742542286779625
+    },
+    "por_estacion": [
+      {
+        "segmento": "lluviosa",
+        "n": 9282,
+        "positivos": 1018,
+        "prevalencia": 0.10967463908640379,
+        "ap": 0.3283478778467879,
+        "roc_auc": 0.7637184597858108,
+        "logloss": 0.3601452991052892,
+        "oe": 1.6210249988553305,
+        "slope": 0.4114641962965017,
+        "ece": 0.04201705258166181
+      },
+      {
+        "segmento": "seca",
+        "n": 13702,
+        "positivos": 507,
+        "prevalencia": 0.03700189753320683,
+        "ap": 0.1886599652535471,
+        "roc_auc": 0.8048061507967649,
+        "logloss": 0.14415929953920228,
+        "oe": 1.172143628184958,
+        "slope": 0.562911160391064,
+        "ece": 0.016561743778028125
+      }
+    ],
+    "por_region": [
+      {
+        "segmento": "amazonia",
+        "n": 4264,
+        "positivos": 276,
+        "prevalencia": 0.0647279549718574,
+        "ap": 0.1553042755072616,
+        "roc_auc": 0.7322983443082871,
+        "logloss": 0.24236177257363667,
+        "oe": 0.9234217173159793,
+        "slope": 0.4096799563766605,
+        "ece": 0.032422583170225595
+      },
+      {
+        "segmento": "costa",
+        "n": 8944,
+        "positivos": 383,
+        "prevalencia": 0.042822003577817534,
+        "ap": 0.24601407637300163,
+        "roc_auc": 0.7945853486406722,
+        "logloss": 0.17445633346007342,
+        "oe": 1.9259423000024372,
+        "slope": 0.5205212821362992,
+        "ece": 0.020587690754550015
+      },
+      {
+        "segmento": "insular",
+        "n": 312,
+        "positivos": 0,
+        "prevalencia": 0.0,
+        "ap": NaN,
+        "roc_auc": NaN,
+        "logloss": NaN,
+        "oe": 0.0,
+        "slope": NaN,
+        "ece": 0.0032231895220390526
+      },
+      {
+        "segmento": "sierra",
+        "n": 9464,
+        "positivos": 866,
+        "prevalencia": 0.09150464919695689,
+        "ap": 0.33742542286779625,
+        "roc_auc": 0.7845484233671616,
+        "logloss": 0.2877570640990411,
+        "oe": 1.541526295550309,
+        "slope": 0.5431505961198211,
+        "ece": 0.03214487735194228
+      }
+    ],
+    "por_estacion_region": [
+      {
+        "segmento": "lluviosa × amazonia",
+        "n": 1722,
+        "positivos": 122,
+        "prevalencia": 0.07084785133565621,
+        "ap": 0.17041537426751174,
+        "roc_auc": 0.7155225409836066,
+        "logloss": 0.26490312372811503,
+        "oe": 0.8791123777124934,
+        "slope": 0.37063436308629155,
+        "ece": 0.043424445813655586
+      },
+      {
+        "segmento": "lluviosa × costa",
+        "n": 3612,
+        "positivos": 303,
+        "prevalencia": 0.08388704318936877,
+        "ap": 0.3010625835128875,
+        "roc_auc": 0.7707238085549262,
+        "logloss": 0.319211193228068,
+        "oe": 1.9434041426209492,
+        "slope": 0.3869221513152769,
+        "ece": 0.04309319610073905
+      },
+      {
+        "segmento": "lluviosa × insular",
+        "n": 126,
+        "positivos": 0,
+        "prevalencia": 0.0,
+        "ap": NaN,
+        "roc_auc": NaN,
+        "logloss": NaN,
+        "oe": 0.0,
+        "slope": NaN,
+        "ece": 0.005011084167076554
+      },
+      {
+        "segmento": "lluviosa × sierra",
+        "n": 3822,
+        "positivos": 593,
+        "prevalencia": 0.15515436944008373,
+        "ap": 0.40570466562373103,
+        "roc_auc": 0.756947342198677,
+        "logloss": 0.4534435822858407,
+        "oe": 1.7825044409142854,
+        "slope": 0.4347702926791849,
+        "ece": 0.0681114617879145
+      },
+      {
+        "segmento": "seca × amazonia",
+        "n": 2542,
+        "positivos": 154,
+        "prevalencia": 0.06058221872541306,
+        "ap": 0.15357464045725486,
+        "roc_auc": 0.7434466705823489,
+        "logloss": 0.22709182501737707,
+        "oe": 0.9618266306765229,
+        "slope": 0.43799561979540363,
+        "ece": 0.03263112495781869
+      },
+      {
+        "segmento": "seca × costa",
+        "n": 5332,
+        "positivos": 80,
+        "prevalencia": 0.015003750937734433,
+        "ap": 0.06812201230774528,
+        "roc_auc": 0.7847201066260472,
+        "logloss": 0.0763965897462706,
+        "oe": 1.8625569140119016,
+        "slope": 0.5800422785317976,
+        "ece": 0.0070064891885397405
+      },
+      {
+        "segmento": "seca × insular",
+        "n": 186,
+        "positivos": 0,
+        "prevalencia": 0.0,
+        "ap": NaN,
+        "roc_auc": NaN,
+        "logloss": NaN,
+        "oe": 0.0,
+        "slope": NaN,
+        "ece": 0.0020120350850781625
+      },
+      {
+        "segmento": "seca × sierra",
+        "n": 5642,
+        "positivos": 273,
+        "prevalencia": 0.04838709677419355,
+        "ap": 0.24073461355109266,
+        "roc_auc": 0.7818479713618472,
+        "logloss": 0.17551780984346724,
+        "oe": 1.1916043605870363,
+        "slope": 0.5808157007000188,
+        "ece": 0.014035529762515143
+      }
+    ],
+    "por_anio": [
+      {
+        "segmento": "2022",
+        "n": 11492,
+        "positivos": 645,
+        "prevalencia": 0.05612600069613644,
+        "ap": 0.28337936924087087,
+        "roc_auc": 0.8171952663652222,
+        "logloss": 0.18965645694794056,
+        "oe": 1.2163631199325198,
+        "slope": 0.5830359372584967,
+        "ece": 0.014071424070254808
+      },
+      {
+        "segmento": "2023",
+        "n": 11492,
+        "positivos": 880,
+        "prevalencia": 0.07657500870170554,
+        "ap": 0.26388349032327746,
+        "roc_auc": 0.7741263642360278,
+        "logloss": 0.27311237254922643,
+        "oe": 1.6595341791327403,
+        "slope": 0.46392748818614865,
+        "ece": 0.030432537118671884
+      }
+    ]
+  },
+  "run_id": "70a4ccd3ed7b461c8128651649b5bb17",
+  "model_version": "2"
+}
