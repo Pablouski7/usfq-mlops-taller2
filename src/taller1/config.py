@@ -61,12 +61,13 @@ EXPERIMENT = "taller1-entrega-panel"
 REGISTERED_MODEL = "afectacion-vial-canton-semana"
 ALIAS = "candidate"
 PRIMARY_METRIC = "average_precision"
-FAMILIES = ("rf", "hgb")
+FAMILIES = ("rf", "hgb", "logreg", "blend")
 CV_SPLITS = 4
 OPTUNA_TRIALS = 30          # mismo presupuesto por familia
 OPTUNA_TIMEOUT_S = 900      # tope por familia
-TIE_STD_K = 1.0             # empate si |dif CV-AP| < 1 x max(std)
+TIE_STD_K = 1.0             # empate si |dif CV-AP| < 1 x std diferencia pareada
 TOP_K = 10                  # precision@10 semanal
+CALIB_FRAC = 0.25           # fraccion temporal final de train(+val) para Platt
 
 COSTA_PROV = {"MANABÍ", "ESMERALDAS", "EL ORO", "SANTA ELENA", "GUAYAS", "LOS RÍOS", "SANTO DOMINGO DE LOS TSÁCHILAS"}
 AMAZONIA_PROV = {"MORONA SANTIAGO", "PASTAZA", "ZAMORA CHINCHIPE", "NAPO", "SUCUMBÍOS", "ORELLANA"}
