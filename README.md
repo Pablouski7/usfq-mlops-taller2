@@ -126,7 +126,10 @@ Definición de estación (`gold.py`): `lluviosa` si el mes ISO ∈ `{1, 2, 3, 4,
 
 ## Versionamiento DVC y recuperación
 
-Los directorios `data/bronze/`, `data/silver/`, `data/gold/` y `mlflow/tracking/` están excluidos de Git mediante `data/.gitignore` y `mlflow/.gitignore`, y se versionan con **DVC** apuntando al remoto local provisional configurado en [`.dvc/config`](.dvc/config) (`../../../dvc-remote-taller2`).
+Los directorios `data/bronze/`, `data/silver/`, `data/gold/` y `mlflow/tracking/` están excluidos de Git mediante `data/.gitignore` y `mlflow/.gitignore`, y se versionan con **DVC** usando dos remotos configurados en [`.dvc/config`](.dvc/config):
+
+- **`pandora` (remoto oficial por defecto):** `/home/pablouski7/Projects/usfq-mlops/state/dvc-remote-taller2` en Pandora (`ssh pandora-vpn`).
+- **`local` (respaldo local en Leviatán):** `../../../dvc-remote-taller2`.
 
 - **Descriptor y hashes del dataset:**
   - `data/gold/panel_hist_2010_2023.csv`: SHA-256 `249a32dac0a4109f3d4048e3a73c71445421aea5a836b0fb2778931fa1819de3` (`161330` filas × `82` cols, `221` cantones; `data/gold.dvc`).
@@ -137,8 +140,10 @@ Los directorios `data/bronze/`, `data/silver/`, `data/gold/` y `mlflow/tracking/
 
 - **Procedimiento de recuperación paso a paso:**
   ```bash
-  # 1. Recuperar datos y store MLflow desde el remoto DVC
+  # 1. Recuperar datos y snapshot MLflow desde el remoto DVC oficial en Pandora (default = pandora)
   dvc pull
+  # Alternativa en Leviatán usando el remoto local de respaldo:
+  # dvc pull -r local
   dvc status   # debe devolver: Data and pipelines are up to date.
 
   # 2. Verificar fuentes públicas abiertas (geoBoundaries y Open-Meteo ERA5) y SHA256SUMS
@@ -165,33 +170,34 @@ Los directorios `data/bronze/`, `data/silver/`, `data/gold/` y `mlflow/tracking/
 - **Registro:** `afectacion-vial-canton-semana` **`v2` `@candidate`** (`run_id` `70a4ccd3ed7b461c8128651649b5bb17`, etiquetas `data=sgr_hist_2010_2023`, `label=y_vial_sgr`; promovido desde `@challenger`) y **`v1` `@previous`** (`run_id` `78aee2dab9374a2985facd0627a1451e`, respaldo de rollback).
 - **Manifiesto de release ([`release/manifest.json`](release/manifest.json), `v2`):** generado por [`scripts/prepare_release.py`](scripts/prepare_release.py) desde [`mlflow/export_v2/`](mlflow/export_v2/), fija `code_commit` (`58ef131c2e4398ff29f994f0957f846896997aeb`), hashes `datasets_sha256` (`gold_panel=249a32da...`), `model_sha256` (`3dbd8a9a1ffa63d4eedf5b4f173c8ef77971e0581e6220c29a69307e8369192d`), `canton_features_sha256` (`c543d8731663cace8f6da974144e7a7961d6bc0fb47574e5b8e6a656002ff744`), parámetros de calibración (`platt_a=0.99171672`, `platt_b=-0.11300299`, `calib_frac=0.25`) y las 8 dependencias exactas de [`requirements-serve.txt`](requirements-serve.txt).
 
-### Levantar y detener el servidor local de MLflow (auditoría del tracking)
+### Servidor oficial de MLflow en Pandora y auditoría del tracking
+
+El tracking y el Model Registry oficiales viven en el servidor MLflow de **Pandora** (`~/Projects/usfq-mlops/state/tracking`, servido por el contenedor `usfq-mlops-mlflow-1` en `127.0.0.1:15000`), al que se accede directamente desde Pandora o por túnel SSH desde Leviatán. El store local `mlflow/tracking/` se conserva además como respaldo portátil versionado en DVC (`scripts/migrate_mlflow_to_pandora.py`).
 
 ```bash
-# 1. Levantar servidor MLflow en 127.0.0.1:5055
-mlflow server --host 127.0.0.1 --port 5055 --workers 1 \
-  --backend-store-uri "sqlite:///$PWD/mlflow/tracking/mlflow.db" \
-  --serve-artifacts --artifacts-destination "$PWD/mlflow/tracking/artifacts" &
-MLFLOW_PID=$!
+# 1. Desde Leviatán: abrir túnel SSH hacia MLflow en Pandora (omitir si ya estás en Pandora)
+ssh -N -L 15000:127.0.0.1:15000 pandora-vpn &
+TUNNEL_PID=$!
 
-# 2. Esperar /health y verificar trazabilidad + paridad (1e-12)
-until curl -sf http://127.0.0.1:5055/health >/dev/null; do sleep 1; done
-PYTHONPATH=src python scripts/verify_tracking.py --tracking-uri http://127.0.0.1:5055
+# 2. Verificar trazabilidad y paridad (1e-12) para @candidate (v2) y @previous (v1)
+export MLFLOW_TRACKING_URI=http://127.0.0.1:15000 PYTHONPATH=src
+python scripts/verify_tracking.py
+python scripts/verify_tracking.py --export mlflow/export --experiment taller1-entrega-panel --alias previous
 
-# 3. Apagar el servidor al terminar
-kill "$MLFLOW_PID"
+# 3. Cerrar el túnel SSH al terminar
+kill "$TUNNEL_PID"
 ```
 
-Para regenerar el entrenamiento completo desde `train+val`, export y release:
+Para regenerar el entrenamiento completo desde `train+val`, export y release en Pandora:
 ```bash
-export MLFLOW_TRACKING_URI=http://127.0.0.1:5055 PYTHONPATH=src
-python -m taller1.train.sweep
-python -m taller1.train.optimize --trials 30
-python -m taller1.train.select
-python -m taller1.train.final
-python -m taller1.serve.export
-python -m taller1.serve.infer
-python scripts/prepare_release.py
+export MLFLOW_TRACKING_URI=http://127.0.0.1:15000 PYTHONPATH=src
+python -m taller1.train.hist_sweep
+python -m taller1.train.hist_optimize --trials 30
+python -m taller1.train.hist_select
+python -m taller1.train.hist_final
+python -m taller1.serve.export_v2
+python -m taller1.serve.infer_v2
+python scripts/prepare_release.py --export-dir mlflow/export_v2 --release-dir release --gold-panel data/gold/panel_hist_2010_2023.csv
 python scripts/prepare_release.py --verify-only
 ```
 
@@ -228,7 +234,7 @@ curl -sS -i -X POST http://127.0.0.1:8001/predict -H "Content-Type: application/
 docker rm -f t2-api
 ```
 
-La imagen `usfq-mlops-taller2-api:latest` pesa `151 MB` comprimida (`659 MB` en disco), se construye con un contexto de `1.17 MB` gracias a [`.dockerignore`](.dockerignore) y produce respuestas bit a bit idénticas al servicio local (evidencias `v2` guardadas en [`mlflow/evidence/api/`](mlflow/evidence/api/)).
+La imagen `usfq-mlops-taller2-api:latest` construida en Pandora pesa `468 MB` sin comprimir (`150.1 MB` comprimida, contexto `1.19 MB` gracias a [`.dockerignore`](.dockerignore)) y produce respuestas bit a bit idénticas entre las pruebas locales y Docker en Pandora (evidencias `v2` guardadas en [`mlflow/evidence/api/`](mlflow/evidence/api/) y [`mlflow/evidence/pandora/`](mlflow/evidence/pandora/)).
 
 ---
 
@@ -262,27 +268,27 @@ usfq-mlops-taller2/
 ├── requirements.txt              # dependencias completas de entrenamiento/evaluación
 ├── requirements-dev.txt          # dependencias de desarrollo y pruebas
 ├── requirements-serve.txt        # 8 dependencias mínimas de inferencia (sin mlflow ni pytest)
-├── .dvc/                         # configuración DVC (remoto local provisional)
+├── .dvc/                         # configuración DVC (remotos pandora por defecto y local)
 ├── app/
 │   ├── __init__.py
-│   ├── schemas.py                # esquemas Pydantic v2 estrictos (64 features + canton)
+│   ├── schemas.py                # esquemas Pydantic v2 estrictos (61 features SGR-only + canton)
 │   └── main.py                   # API FastAPI (/health, /predict, /predict/canton) + SHA-256
 ├── docs/
 │   └── MODEL_CARD.md             # ficha completa del modelo (riesgos, límites, rollback)
 ├── release/
 │   ├── manifest.json             # manifiesto firmado por SHA-256, commit, métricas y deps
-│   ├── model.joblib              # artefacto serializado del blend seleccionado (286 KB)
+│   ├── model.joblib              # artefacto serializado del blend v2 seleccionado (329 KB)
 │   ├── metadata.json             # metadatos exportados desde MLflow
-│   ├── schema.json               # esquema de las 64 columnas y dominios observados
+│   ├── schema.json               # esquema de las 61 columnas y dominios observados
 │   ├── input_example.json        # 2 filas de ejemplo de futuro (2026-08-31)
-│   └── canton_features_futuro.json  # features precomputadas de 220 cantones para /predict/canton
+│   └── canton_features_futuro.json  # features precomputadas de 221 cantones para /predict/canton
 ├── data/                         # README.md + archivos *.dvc (datos versionados en DVC)
 ├── mlflow/
-│   ├── tracking.dvc              # store MLflow versionado en DVC
-│   ├── evidence/                 # data_quality.json, comparison.{csv,md}, selection.json,
-│   │                             # test_once.json, inference_example.json, api/ y figures/
-│   └── export/                   # descarga MLflow + joblib + schema + tabla futuro
-├── scripts/                      # fetch_public_sources.py, prepare_release.py, verify_tracking.py, build_notebooks.py
+│   ├── tracking.dvc              # store MLflow versionado en DVC (respaldo de Pandora)
+│   ├── evidence/                 # data_quality, hist_*, ext_*, api/, pandora/ y figures/
+│   ├── export/                   # export v1 (@previous)
+│   └── export_v2/                # export v2 (@candidate) + joblib + schema + tabla futuro
+├── scripts/                      # fetch_public_sources.py, prepare_release.py, verify_tracking.py, migrate_mlflow_to_pandora.py, build_notebooks.py
 ├── src/
 │   ├── taller1/                  # paquete modular (data/features.py, gold.py, models/, train/, serve/)
 │   └── notebooks/                # 01_eda.*, 02_entrega.*, 03_taller2_entrega.*

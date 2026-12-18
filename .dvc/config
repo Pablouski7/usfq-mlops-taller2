@@ -1,4 +1,6 @@
 [core]
-    remote = local
+    remote = pandora
 ['remote "local"']
     url = ../../../dvc-remote-taller2
+['remote "pandora"']
+    url = /home/pablouski7/Projects/usfq-mlops/state/dvc-remote-taller2

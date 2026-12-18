@@ -5,6 +5,7 @@ y paridad de probabilidades entre el registro, mlflow_model y model.joblib. Uso:
 """
 import argparse
 import json
+import os
 from pathlib import Path
 
 import joblib
@@ -13,7 +14,7 @@ import numpy as np
 import pandas as pd
 from mlflow import MlflowClient
 
-from taller1.config import ALIAS, EXPERIMENT, EXPORT, REGISTERED_MODEL
+from taller1.config import ALIAS, EXPERIMENT_HIST, EXPORT_V2, REGISTERED_MODEL
 from taller1.models.calibration import apply_platt
 from taller1.models.pipelines import to_float
 from taller1.serve.contract import positive_probability
@@ -22,11 +23,13 @@ from taller1.tracking.audit import audit_runs
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--tracking-uri", required=True)
-    ap.add_argument("--export", type=Path, default=EXPORT)
-    ap.add_argument("--experiment", default=EXPERIMENT)
+    ap.add_argument("--tracking-uri", default=os.environ.get("MLFLOW_TRACKING_URI", ""))
+    ap.add_argument("--export", type=Path, default=EXPORT_V2)
+    ap.add_argument("--experiment", default=EXPERIMENT_HIST)
     ap.add_argument("--alias", default=ALIAS)
     a = ap.parse_args()
+    if not a.tracking_uri:
+        ap.error("--tracking-uri o MLFLOW_TRACKING_URI es obligatorio")
     mlflow.set_tracking_uri(a.tracking_uri)
     mlflow.set_registry_uri(a.tracking_uri)
     df = audit_runs(a.experiment)

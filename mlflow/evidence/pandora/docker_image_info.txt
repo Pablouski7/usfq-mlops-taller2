@@ -1,0 +1,2 @@
+usfq-mlops-taller2-api:latest ec2e0bd7d55d 468MB
+compressed_bytes=150129751
