@@ -1,0 +1,243 @@
+{
+  "fuentes": {
+    "sgr": {
+      "nombre": "SGR EVENT_ADV_HOST (Secretaría de Gestión de Riesgos)",
+      "url": "https://sgrportal.gestionderiesgos.gob.ec/server/rest/services/Hosted/EVENT_ADV_HOST/FeatureServer/0",
+      "licencia": "no declarada; uso conforme a la LOTAIP 2023 (arts. 4 y 7) según interpretación del autor, no es una licencia",
+      "versionado": "16 campos no personales (sin nombres ni usuarios)"
+    },
+    "mit": {
+      "nombre": "MIT Eventos Adversos de la Red Vial Estatal",
+      "url": "https://services6.arcgis.com/7VeuPjsMUY1CwfEq/arcgis/rest/services/Eventos_Adversos/FeatureServer/0",
+      "licencia": "no declarada (licenseInfo vacío); LOTAIP 2023",
+      "versionado": "CSV saneado; el JSON crudo tiene datos personales y NO se versiona"
+    },
+    "open_meteo": {
+      "nombre": "Open-Meteo Historical API (reanálisis ERA5, Copernicus C3S)",
+      "url": "https://archive-api.open-meteo.com/v1/archive",
+      "licencia": "CC BY 4.0",
+      "versionado": "respuestas JSON por lote (precipitación diaria en el centroide del cantón)"
+    },
+    "geoboundaries": {
+      "nombre": "geoBoundaries ECU ADM2 (fuente INEC / OCHA ROLAC)",
+      "url": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/ECU/ADM2/geoBoundaries-ECU-ADM2.geojson",
+      "licencia": "CC BY 3.0 IGO",
+      "versionado": "geometría simplificada; la completa se descarga y se verifica por SHA-256"
+    }
+  },
+  "silver": {
+    "sgr": {
+      "archivo": "sgr_eventos_viales_20261205.csv",
+      "sha256": "669cb1f63a6cda6e435d5986bf3055421f01ecc320ed8a9fad8f0f12210d4703",
+      "filas": 11810,
+      "columnas": [
+        "latitud",
+        "metroslinealesdeviasafectadas",
+        "niveldelevento",
+        "causa",
+        "categoriadelavia",
+        "provincia",
+        "viaalterna",
+        "estadoactualdelaviaodelinf",
+        "longitud",
+        "evento",
+        "canton",
+        "categoriadelevento",
+        "fechadecierredelevento",
+        "puentesafectados",
+        "objectid",
+        "fecha",
+        "canton_id"
+      ],
+      "dtypes": {
+        "latitud": "float64",
+        "metroslinealesdeviasafectadas": "int64",
+        "niveldelevento": "object",
+        "causa": "object",
+        "categoriadelavia": "object",
+        "provincia": "object",
+        "viaalterna": "float64",
+        "estadoactualdelaviaodelinf": "object",
+        "longitud": "float64",
+        "evento": "object",
+        "canton": "object",
+        "categoriadelevento": "object",
+        "fechadecierredelevento": "object",
+        "puentesafectados": "int64",
+        "objectid": "int64",
+        "fecha": "object",
+        "canton_id": "object"
+      },
+      "faltantes": {
+        "categoriadelavia": 8651,
+        "viaalterna": 11810,
+        "estadoactualdelaviaodelinf": 3846
+      },
+      "duplicados_exactos": 46,
+      "ids_repetidos": 0,
+      "rango_fechas": [
+        "2025-01-01",
+        "2026-09-01"
+      ]
+    },
+    "mit": {
+      "archivo": "mit_canton_20261205.csv",
+      "sha256": "35e9f9d1627cbef416a7fca0926b59457c303b722d259afabf7b9d3ffbd05bf2",
+      "filas": 328,
+      "columnas": [
+        "objectid",
+        "fecha_evento",
+        "restringida",
+        "canton_id"
+      ],
+      "dtypes": {
+        "objectid": "int64",
+        "fecha_evento": "object",
+        "restringida": "int64",
+        "canton_id": "object"
+      },
+      "faltantes": {},
+      "duplicados_exactos": 81,
+      "ids_repetidos": 0,
+      "rango_fechas": [
+        "2025-01-03",
+        "2026-08-29"
+      ]
+    },
+    "cantones": {
+      "archivo": "cantones_ecu_20261205.csv",
+      "sha256": "2b7d5ea4392a704dbe229c9cfdfeab9c8fc2bf476001369725eeadd81beef27f",
+      "filas": 224,
+      "columnas": [
+        "canton_id",
+        "canton",
+        "provincia",
+        "region",
+        "lon_c",
+        "lat_c"
+      ],
+      "dtypes": {
+        "canton_id": "object",
+        "canton": "object",
+        "provincia": "object",
+        "region": "object",
+        "lon_c": "float64",
+        "lat_c": "float64"
+      },
+      "faltantes": {},
+      "duplicados_exactos": 0,
+      "ids_repetidos": 0
+    },
+    "lluvia": {
+      "archivo": "lluvia_semanal_canton_20261205.csv",
+      "sha256": "fbb4153719efe3fd5a9c997b04d6daead292edb63d63136dc3ef9f4703f4772a",
+      "filas": 20384,
+      "columnas": [
+        "canton_id",
+        "semana",
+        "lluvia_suma",
+        "lluvia_max_dia"
+      ],
+      "dtypes": {
+        "canton_id": "object",
+        "semana": "datetime64[ns]",
+        "lluvia_suma": "float64",
+        "lluvia_max_dia": "float64"
+      },
+      "faltantes": {},
+      "duplicados_exactos": 0,
+      "ids_repetidos": null
+    }
+  },
+  "gold": {
+    "archivo": "panel_canton_semana_20261205.csv",
+    "sha256": "fc17a7b5e10bb65d5f75e2bd3fd1cd7be9636489b11c5e38dbab9b927224a5a4",
+    "filas": 19360,
+    "cantones": 220,
+    "objetivo": "y_afectacion",
+    "definicion_objetivo": "1 si en la semana ISO t hay >=1 evento SGR con categoría de vía o >=1 evento MIT en el cantón; 0 = sin registro en estas fuentes (no equivale a 'sin afectación')",
+    "duplicados_canton_semana": 0,
+    "particiones": {
+      "test": {
+        "semanas": 17,
+        "desde": "2026-05-04",
+        "hasta": "2026-08-24",
+        "filas": 3740,
+        "positivos": 101,
+        "prevalencia": 0.027,
+        "faltantes_features_pct": {}
+      },
+      "train": {
+        "semanas": 52,
+        "desde": "2024-12-30",
+        "hasta": "2025-12-22",
+        "filas": 11440,
+        "positivos": 1003,
+        "prevalencia": 0.0877,
+        "faltantes_features_pct": {
+          "y_lag1": 1.92,
+          "y_lag2": 3.85,
+          "y_lag3": 5.77,
+          "y_lag4": 7.69,
+          "y_sum4": 1.92,
+          "y_sum12": 1.92,
+          "vial_sum4": 1.92,
+          "vial_sum12": 1.92,
+          "mit_lag1": 1.92,
+          "mit_sum4": 1.92,
+          "mit_sum12": 1.92,
+          "nov_lag1": 1.92,
+          "nov_sum4": 1.92,
+          "nov_sum12": 1.92,
+          "rain_lag1": 1.92,
+          "rainmax_lag1": 1.92,
+          "rain_acc2": 1.92,
+          "rain_acc4": 1.92
+        }
+      },
+      "val": {
+        "semanas": 18,
+        "desde": "2025-12-29",
+        "hasta": "2026-04-27",
+        "filas": 3960,
+        "positivos": 524,
+        "prevalencia": 0.1323,
+        "faltantes_features_pct": {}
+      }
+    }
+  },
+  "geocodificacion": {
+    "sgr_filas": 11810,
+    "sgr_match_metodo": {
+      "nombre": 11669,
+      "nombre+punto": 134,
+      "sin_match": 2,
+      "punto": 5
+    },
+    "sgr_sin_match": 2,
+    "sgr_nombres_sin_match": [
+      "OLMEDO"
+    ],
+    "sgr_nombre_vs_punto_discrepantes": 396,
+    "sgr_nombres_alias_usados": [
+      "EL EMPALME",
+      "FRANCISCO DE ORELLANA"
+    ],
+    "sgr_nombres_emparejados_por_punto": [
+      "SEVILLA DON BOSCO"
+    ],
+    "cantones_geometria": 224,
+    "cantones_con_evento_sgr": 220,
+    "mit_filas_total": 487,
+    "mit_en_ventana_2025_01_a_2026_08": 328,
+    "mit_sin_coordenadas_excluidos": 13,
+    "mit_con_coord_fuera_de_poligonos": 0,
+    "mit_asignados": 315,
+    "sha256": {
+      "sgr_eventos_viales_20261205.csv": "669cb1f63a6cda6e435d5986bf3055421f01ecc320ed8a9fad8f0f12210d4703",
+      "cantones_ecu_20261205.csv": "2b7d5ea4392a704dbe229c9cfdfeab9c8fc2bf476001369725eeadd81beef27f",
+      "mit_canton_20261205.csv": "35e9f9d1627cbef416a7fca0926b59457c303b722d259afabf7b9d3ffbd05bf2"
+    },
+    "sha256_geometria_completa": "631ca2f0209eafa3c2ada7c5d2b337172b77da45a489e09a284306aabff32291"
+  }
+}

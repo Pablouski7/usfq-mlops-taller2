@@ -1,0 +1,19 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+*.egg-info/
+mlruns/
+optuna/
+entrega/
+*.db
+!mlflow/tracking/mlflow.db
+mlflow/local/
+mlflow/server.log
+data/bronze/geoboundaries/geoBoundaries-ECU-ADM2.geojson
+src/notebooks/.ipynb_checkpoints/
+# Taller 2: datos sin licencia declarada -> DVC (remoto privado), nunca en git
+/data/bronze/
+/data/silver/
+/data/gold/
+mlflow/tracking/

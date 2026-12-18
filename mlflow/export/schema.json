@@ -1,0 +1,281 @@
+{
+  "input_columns": [
+    "y_lag1",
+    "y_lag2",
+    "y_lag3",
+    "y_lag4",
+    "y_sum4",
+    "y_sum12",
+    "vial_sum4",
+    "vial_sum12",
+    "mit_lag1",
+    "mit_sum4",
+    "mit_sum12",
+    "nov_lag1",
+    "nov_sum4",
+    "nov_sum12",
+    "tasa_hist",
+    "hist_sem",
+    "mes_sin",
+    "mes_cos",
+    "sem_sin",
+    "sem_cos",
+    "lluviosa",
+    "rain_lag1",
+    "rainmax_lag1",
+    "rain_acc2",
+    "rain_acc4",
+    "lon_c",
+    "lat_c",
+    "region",
+    "provincia"
+  ],
+  "columns": {
+    "y_lag1": {
+      "dtype": "float64",
+      "nullable": true,
+      "min_fit": 0.0,
+      "max_fit": 1.0,
+      "nota": "nulos se imputan con la mediana de fit"
+    },
+    "y_lag2": {
+      "dtype": "float64",
+      "nullable": true,
+      "min_fit": 0.0,
+      "max_fit": 1.0,
+      "nota": "nulos se imputan con la mediana de fit"
+    },
+    "y_lag3": {
+      "dtype": "float64",
+      "nullable": true,
+      "min_fit": 0.0,
+      "max_fit": 1.0,
+      "nota": "nulos se imputan con la mediana de fit"
+    },
+    "y_lag4": {
+      "dtype": "float64",
+      "nullable": true,
+      "min_fit": 0.0,
+      "max_fit": 1.0,
+      "nota": "nulos se imputan con la mediana de fit"
+    },
+    "y_sum4": {
+      "dtype": "float64",
+      "nullable": true,
+      "min_fit": 0.0,
+      "max_fit": 4.0,
+      "nota": "nulos se imputan con la mediana de fit"
+    },
+    "y_sum12": {
+      "dtype": "float64",
+      "nullable": true,
+      "min_fit": 0.0,
+      "max_fit": 12.0,
+      "nota": "nulos se imputan con la mediana de fit"
+    },
+    "vial_sum4": {
+      "dtype": "float64",
+      "nullable": true,
+      "min_fit": 0.0,
+      "max_fit": 70.0,
+      "nota": "nulos se imputan con la mediana de fit"
+    },
+    "vial_sum12": {
+      "dtype": "float64",
+      "nullable": true,
+      "min_fit": 0.0,
+      "max_fit": 157.0,
+      "nota": "nulos se imputan con la mediana de fit"
+    },
+    "mit_lag1": {
+      "dtype": "float64",
+      "nullable": true,
+      "min_fit": 0.0,
+      "max_fit": 25.0,
+      "nota": "nulos se imputan con la mediana de fit"
+    },
+    "mit_sum4": {
+      "dtype": "float64",
+      "nullable": true,
+      "min_fit": 0.0,
+      "max_fit": 27.0,
+      "nota": "nulos se imputan con la mediana de fit"
+    },
+    "mit_sum12": {
+      "dtype": "float64",
+      "nullable": true,
+      "min_fit": 0.0,
+      "max_fit": 28.0,
+      "nota": "nulos se imputan con la mediana de fit"
+    },
+    "nov_lag1": {
+      "dtype": "float64",
+      "nullable": true,
+      "min_fit": 0.0,
+      "max_fit": 48.0,
+      "nota": "nulos se imputan con la mediana de fit"
+    },
+    "nov_sum4": {
+      "dtype": "float64",
+      "nullable": true,
+      "min_fit": 0.0,
+      "max_fit": 127.0,
+      "nota": "nulos se imputan con la mediana de fit"
+    },
+    "nov_sum12": {
+      "dtype": "float64",
+      "nullable": true,
+      "min_fit": 0.0,
+      "max_fit": 282.0,
+      "nota": "nulos se imputan con la mediana de fit"
+    },
+    "tasa_hist": {
+      "dtype": "float64",
+      "nullable": true,
+      "min_fit": 0.00821917808219178,
+      "max_fit": 0.8240000000000001,
+      "nota": "nulos se imputan con la mediana de fit"
+    },
+    "hist_sem": {
+      "dtype": "float64",
+      "nullable": true,
+      "min_fit": 0.0,
+      "max_fit": 12.0,
+      "nota": "nulos se imputan con la mediana de fit"
+    },
+    "mes_sin": {
+      "dtype": "float64",
+      "nullable": true,
+      "min_fit": -1.0,
+      "max_fit": 1.0,
+      "nota": "nulos se imputan con la mediana de fit"
+    },
+    "mes_cos": {
+      "dtype": "float64",
+      "nullable": true,
+      "min_fit": -1.0,
+      "max_fit": 1.0,
+      "nota": "nulos se imputan con la mediana de fit"
+    },
+    "sem_sin": {
+      "dtype": "float64",
+      "nullable": true,
+      "min_fit": -1.0,
+      "max_fit": 1.0,
+      "nota": "nulos se imputan con la mediana de fit"
+    },
+    "sem_cos": {
+      "dtype": "float64",
+      "nullable": true,
+      "min_fit": -1.0,
+      "max_fit": 1.0,
+      "nota": "nulos se imputan con la mediana de fit"
+    },
+    "lluviosa": {
+      "dtype": "float64",
+      "nullable": true,
+      "min_fit": 0.0,
+      "max_fit": 1.0,
+      "nota": "nulos se imputan con la mediana de fit"
+    },
+    "rain_lag1": {
+      "dtype": "float64",
+      "nullable": true,
+      "min_fit": 0.0,
+      "max_fit": 465.7,
+      "nota": "nulos se imputan con la mediana de fit"
+    },
+    "rainmax_lag1": {
+      "dtype": "float64",
+      "nullable": true,
+      "min_fit": 0.0,
+      "max_fit": 196.0,
+      "nota": "nulos se imputan con la mediana de fit"
+    },
+    "rain_acc2": {
+      "dtype": "float64",
+      "nullable": true,
+      "min_fit": 0.0,
+      "max_fit": 922.0999999999999,
+      "nota": "nulos se imputan con la mediana de fit"
+    },
+    "rain_acc4": {
+      "dtype": "float64",
+      "nullable": true,
+      "min_fit": 0.0,
+      "max_fit": 1419.3000000000002,
+      "nota": "nulos se imputan con la mediana de fit"
+    },
+    "lon_c": {
+      "dtype": "float64",
+      "nullable": true,
+      "min_fit": -90.49607,
+      "max_fit": -75.87944,
+      "nota": "nulos se imputan con la mediana de fit"
+    },
+    "lat_c": {
+      "dtype": "float64",
+      "nullable": true,
+      "min_fit": -4.84836,
+      "max_fit": 0.9957,
+      "nota": "nulos se imputan con la mediana de fit"
+    },
+    "region": {
+      "dtype": "str",
+      "nullable": false,
+      "dominio_visto_en_fit": [
+        "amazonia",
+        "costa",
+        "insular",
+        "sierra"
+      ],
+      "nota": "categorias nuevas se ignoran (handle_unknown=ignore)"
+    },
+    "provincia": {
+      "dtype": "str",
+      "nullable": false,
+      "dominio_visto_en_fit": [
+        "AZUAY",
+        "BOLÍVAR",
+        "CARCHI",
+        "CAÑAR",
+        "CHIMBORAZO",
+        "COTOPAXI",
+        "EL ORO",
+        "ESMERALDAS",
+        "GALÁPAGOS",
+        "GUAYAS",
+        "IMBABURA",
+        "LOJA",
+        "LOS RÍOS",
+        "MANABÍ",
+        "MORONA SANTIAGO",
+        "NAPO",
+        "ORELLANA",
+        "PASTAZA",
+        "PICHINCHA",
+        "SANTA ELENA",
+        "SANTO DOMINGO DE LOS TSÁCHILAS",
+        "SUCUMBÍOS",
+        "TUNGURAHUA",
+        "ZAMORA CHINCHIPE"
+      ],
+      "nota": "categorias nuevas se ignoran (handle_unknown=ignore)"
+    }
+  },
+  "granularidad": "una fila por canton y semana ISO; todos los features usan solo informacion hasta t-1",
+  "output": {
+    "prob_afectacion_vial": "float64 en [0,1]: P(>=1 evento SGR con via afectada o evento MIT en la semana t)",
+    "mlflow_pyfunc": {
+      "dtype": "float64",
+      "shape": [
+        -1,
+        2
+      ],
+      "columns": [
+        "P(0)",
+        "P(1)"
+      ]
+    }
+  }
+}

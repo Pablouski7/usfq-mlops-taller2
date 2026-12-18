@@ -1,0 +1,37 @@
+{
+  "run": "finalista-hgb-trial025",
+  "run_id": "c18dc8779f704b64b34b04ec8f8706f0",
+  "family": "hgb",
+  "params": {
+    "l2_regularization": 3.340178794037991,
+    "learning_rate": 0.03663974235886527,
+    "max_depth": 3,
+    "max_iter": 125,
+    "min_samples_leaf": 16
+  },
+  "cv_ap_mean": 0.3498409342924913,
+  "cv_ap_std": 0.10867814548618977,
+  "val_ap": 0.4596948419927422,
+  "criterio": "1) válido si CV-AP medio > CV-AP de ambas líneas base; 2) mejor run por familia (sweep+finalist) por CV-AP; 3) gana la familia con mayor CV-AP salvo empate (dif < 1.0 x max std), en cuyo caso gana el de menor model_size_mb y luego menor fit_time_s",
+  "mejor_linea_base_cv_ap": 0.259659294185906,
+  "empate": true,
+  "umbral_empate": 0.10880845207565289,
+  "mejor_por_familia": [
+    {
+      "run": "finalista-rf-trial013",
+      "family": "rf",
+      "cv_ap_mean": 0.35459372252694077,
+      "cv_ap_std": 0.10880845207565289,
+      "model_size_mb": 15.045134,
+      "fit_time_s": 1.997388759162277
+    },
+    {
+      "run": "finalista-hgb-trial025",
+      "family": "hgb",
+      "cv_ap_mean": 0.3498409342924913,
+      "cv_ap_std": 0.10867814548618977,
+      "model_size_mb": 0.98831,
+      "fit_time_s": 0.3956956039182842
+    }
+  ]
+}

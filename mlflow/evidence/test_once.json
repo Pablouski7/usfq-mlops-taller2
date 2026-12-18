@@ -1,0 +1,62 @@
+{
+  "candidato": "finalista-hgb-trial025",
+  "seleccion_run_id": "c18dc8779f704b64b34b04ec8f8706f0",
+  "family": "hgb",
+  "params": {
+    "l2_regularization": 3.340178794037991,
+    "learning_rate": 0.03663974235886527,
+    "max_depth": 3,
+    "max_iter": 125,
+    "min_samples_leaf": 16
+  },
+  "modelo": {
+    "test_average_precision": 0.23248543073407255,
+    "test_roc_auc": 0.8622853629138676,
+    "test_brier": 0.023720735510781542,
+    "test_prevalencia": 0.027005347593582887,
+    "test_precision_at_10": 0.19999999999999998,
+    "ap_ic95": [
+      0.151680576659544,
+      0.32274758603860315
+    ],
+    "ap_por_region": {
+      "amazonia": 0.2770888116298768,
+      "costa": 0.04169741209305261,
+      "insular": NaN,
+      "sierra": 0.26661091189633945
+    }
+  },
+  "persistencia": {
+    "test_average_precision": 0.06353077525347538,
+    "test_roc_auc": 0.5964074560794909,
+    "test_brier": 0.045454545454545456,
+    "test_prevalencia": 0.027005347593582887,
+    "test_precision_at_10": 0.12352941176470589,
+    "ap_ic95": [
+      0.03211643477464355,
+      0.1028424721010966
+    ]
+  },
+  "climatologia": {
+    "test_average_precision": 0.13904738861929608,
+    "test_roc_auc": 0.8386865067380604,
+    "test_brier": 0.0324474716440666,
+    "test_prevalencia": 0.027005347593582887,
+    "test_precision_at_10": 0.12941176470588237,
+    "ap_ic95": [
+      0.09417184407159379,
+      0.20161983639731157
+    ]
+  },
+  "n_test": 3740,
+  "pos_test": 101,
+  "semanas_test": 17,
+  "prevalencia_por_particion": {
+    "test": 0.027005347593582887,
+    "train": 0.08767482517482518,
+    "val": 0.13232323232323231
+  },
+  "advertencia": "El periodo de prueba (2026-05..2026-08) ya se evaluó una vez en la iteración 3 (tag v-iteraciones-completas): esta evaluación no es ciega. No se ajustó nada después de verla.",
+  "run_id": "41ce5e2301ed4410bac0cd374bcfa254",
+  "model_version": "1"
+}

@@ -1,0 +1,49 @@
+{
+  "model_uri": "models:/afectacion-vial-canton-semana@candidate",
+  "registered_model": "afectacion-vial-canton-semana",
+  "model_version": "1",
+  "alias": "candidate",
+  "run_id": "41ce5e2301ed4410bac0cd374bcfa254",
+  "run_name": "final-finalista-hgb-trial025",
+  "seed": 42,
+  "evaluation_run_id": "41ce5e2301ed4410bac0cd374bcfa254",
+  "evaluated_model_version": "1",
+  "datasets_sha256": {
+    "gold_panel": "fc17a7b5e10bb65d5f75e2bd3fd1cd7be9636489b11c5e38dbab9b927224a5a4",
+    "silver_sgr": "669cb1f63a6cda6e435d5986bf3055421f01ecc320ed8a9fad8f0f12210d4703",
+    "silver_mit": "35e9f9d1627cbef416a7fca0926b59457c303b722d259afabf7b9d3ffbd05bf2",
+    "silver_cantones": "2b7d5ea4392a704dbe229c9cfdfeab9c8fc2bf476001369725eeadd81beef27f",
+    "silver_lluvia": "fbb4153719efe3fd5a9c997b04d6daead292edb63d63136dc3ef9f4703f4772a"
+  },
+  "exported_at_utc": "2026-12-06T05:00:42+00:00",
+  "params": {
+    "clf__l2_regularization": "3.340178794037991",
+    "clf__learning_rate": "0.03663974235886527",
+    "clf__max_depth": "3",
+    "clf__max_iter": "125",
+    "clf__min_samples_leaf": "16"
+  },
+  "fitted_on": "train+val",
+  "test_metrics": {
+    "test_average_precision": 0.23248543073407255,
+    "test_roc_auc": 0.8622853629138676,
+    "test_brier": 0.023720735510781542,
+    "test_prevalencia": 0.027005347593582887,
+    "test_precision_at_10": 0.19999999999999998,
+    "test_ap_ic95_lo": 0.151680576659544,
+    "test_ap_ic95_hi": 0.32274758603860315
+  },
+  "advertencia_test": "El periodo de prueba (2026-05..2026-08) ya se evaluó una vez en la iteración 3 (tag v-iteraciones-completas): esta evaluación no es ciega. No se ajustó nada después de verla.",
+  "libraries": {
+    "python": "3.12.16",
+    "mlflow": "3.18.0",
+    "scikit-learn": "1.7.2",
+    "pandas": "2.3.3",
+    "numpy": "2.4.4",
+    "scipy": "1.18.1",
+    "matplotlib": "3.10.8",
+    "joblib": "1.6.0"
+  },
+  "serialization": "skops (MLflow) + joblib",
+  "uso": "Estimar P(afectación vial) por cantón para la semana siguiente; ejercicio de MLOps, no herramienta operativa."
+}

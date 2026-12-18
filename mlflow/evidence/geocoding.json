@@ -1,0 +1,34 @@
+{
+  "sgr_filas": 11810,
+  "sgr_match_metodo": {
+    "nombre": 11669,
+    "nombre+punto": 134,
+    "sin_match": 2,
+    "punto": 5
+  },
+  "sgr_sin_match": 2,
+  "sgr_nombres_sin_match": [
+    "OLMEDO"
+  ],
+  "sgr_nombre_vs_punto_discrepantes": 396,
+  "sgr_nombres_alias_usados": [
+    "EL EMPALME",
+    "FRANCISCO DE ORELLANA"
+  ],
+  "sgr_nombres_emparejados_por_punto": [
+    "SEVILLA DON BOSCO"
+  ],
+  "cantones_geometria": 224,
+  "cantones_con_evento_sgr": 220,
+  "mit_filas_total": 487,
+  "mit_en_ventana_2025_01_a_2026_08": 328,
+  "mit_sin_coordenadas_excluidos": 13,
+  "mit_con_coord_fuera_de_poligonos": 0,
+  "mit_asignados": 315,
+  "sha256": {
+    "sgr_eventos_viales_20261205.csv": "669cb1f63a6cda6e435d5986bf3055421f01ecc320ed8a9fad8f0f12210d4703",
+    "cantones_ecu_20261205.csv": "2b7d5ea4392a704dbe229c9cfdfeab9c8fc2bf476001369725eeadd81beef27f",
+    "mit_canton_20261205.csv": "35e9f9d1627cbef416a7fca0926b59457c303b722d259afabf7b9d3ffbd05bf2"
+  },
+  "sha256_geometria_completa": "631ca2f0209eafa3c2ada7c5d2b337172b77da45a489e09a284306aabff32291"
+}

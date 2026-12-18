@@ -1,0 +1,98 @@
+{
+  "model_uri": "models:/afectacion-vial-canton-semana@candidate",
+  "semana": "2026-08-31",
+  "cantones": [
+    {
+      "canton": "Quito",
+      "provincia": "PICHINCHA",
+      "semana_inicio": "2026-08-31",
+      "prob_afectacion_vial": 0.09495826202096129,
+      "afectacion_semana_previa": 0,
+      "tasa_hist": 0.622
+    },
+    {
+      "canton": "Cuenca",
+      "provincia": "AZUAY",
+      "semana_inicio": "2026-08-31",
+      "prob_afectacion_vial": 0.12576715849850897,
+      "afectacion_semana_previa": 0,
+      "tasa_hist": 0.446
+    },
+    {
+      "canton": "Loja",
+      "provincia": "LOJA",
+      "semana_inicio": "2026-08-31",
+      "prob_afectacion_vial": 0.07500437628001726,
+      "afectacion_semana_previa": 0,
+      "tasa_hist": 0.38
+    },
+    {
+      "canton": "Esmeraldas",
+      "provincia": "ESMERALDAS",
+      "semana_inicio": "2026-08-31",
+      "prob_afectacion_vial": 0.060454019041910625,
+      "afectacion_semana_previa": 0,
+      "tasa_hist": 0.149
+    },
+    {
+      "canton": "Guayaquil",
+      "provincia": "GUAYAS",
+      "semana_inicio": "2026-08-31",
+      "prob_afectacion_vial": 0.00885708450865177,
+      "afectacion_semana_previa": 0,
+      "tasa_hist": 0.029
+    }
+  ],
+  "top10_semana_siguiente": [
+    {
+      "canton": "Pastaza",
+      "provincia": "PASTAZA",
+      "p": 0.2164
+    },
+    {
+      "canton": "Quijos",
+      "provincia": "NAPO",
+      "p": 0.2056
+    },
+    {
+      "canton": "Cotacachi",
+      "provincia": "IMBABURA",
+      "p": 0.1873
+    },
+    {
+      "canton": "Guaranda",
+      "provincia": "BOLÍVAR",
+      "p": 0.1853
+    },
+    {
+      "canton": "Limon Indanza",
+      "provincia": "MORONA SANTIAGO",
+      "p": 0.1741
+    },
+    {
+      "canton": "Cuenca",
+      "provincia": "AZUAY",
+      "p": 0.1258
+    },
+    {
+      "canton": "Morona",
+      "provincia": "MORONA SANTIAGO",
+      "p": 0.1184
+    },
+    {
+      "canton": "El Chaco",
+      "provincia": "NAPO",
+      "p": 0.1177
+    },
+    {
+      "canton": "Mira",
+      "provincia": "CARCHI",
+      "p": 0.0951
+    },
+    {
+      "canton": "Quito",
+      "provincia": "PICHINCHA",
+      "p": 0.095
+    }
+  ]
+}
