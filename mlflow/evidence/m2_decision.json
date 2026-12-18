@@ -1,0 +1,16 @@
+{
+  "decision": "mantener_v1",
+  "motivo": "Ninguna variante estacional de M2.2 superó a v1 bajo la regla de selección pareada por folds (delta_ap_mean >= 1.0 * delta_ap_std_pareada). El mejor candidato marginal (07_iii_lr_estacion_x_region) obtuvo delta_ap_mean=+0.0011 con std_pareada=0.0012 (empate estadístico y mayor número de features: 67 vs 64).",
+  "modelo_congelado": {
+    "registered_model": "afectacion-vial-canton-semana",
+    "model_version": "1",
+    "alias": "candidate",
+    "run_id": "78aee2dab9374a2985facd0627a1451e",
+    "seleccion_run_id": "4ec6a82bbd6044d4aae4e9d386ded2f1",
+    "model_sha256": "48c4e404964ac9769888d2172ef49a783d05b879a84fbbbbbc6bcafad47289bf",
+    "canton_features_sha256": "4d42994cdb0f4072c96912e8a589a6dda1f290c13666db7e2132476b3383b7ef",
+    "gold_sha256": "d44c721adb8ef57c711a46a250d1a20ca2bab1960002a4558d66cd0d855f2f23",
+    "cv_ap_mean": 0.38203293360299506,
+    "cv_ap_std": 0.09614955739388699
+  }
+}
