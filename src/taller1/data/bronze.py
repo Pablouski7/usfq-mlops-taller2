@@ -15,7 +15,8 @@ from pathlib import Path
 import pandas as pd
 
 from taller1.config import (BRONZE, BRONZE_MIT, BRONZE_MIT_SHA256, FORBIDDEN_COLUMNS, GEO_FULL, GEO_FULL_SHA256,
-                            GEO_FULL_URL, MIT_DATE_COL, MIT_TARGET)
+                            GEO_FULL_URL, MIT_DATE_COL, MIT_TARGET, SGR_HIST_LOCAL_FALLBACK, SGR_HIST_SHA256,
+                            SGR_HIST_URL, SGR_HIST_XLSX)
 from taller1.utils import sha256_file
 
 SUMS = BRONZE / "SHA256SUMS"
@@ -59,6 +60,39 @@ def fetch_geometry(from_dir=None) -> Path:
         raise SystemExit(f"SHA-256 inesperado de la geometría: {got}")
     tmp.replace(GEO_FULL)
     return GEO_FULL
+
+
+def fetch_sgr_hist(from_dir=None, timeout: int = 120) -> tuple[Path, str]:
+    """Descarga el Excel histórico SGR 2010-2023 desde Nextcloud (fallback a copia local) y verifica SHA-256."""
+    if SGR_HIST_XLSX.exists() and sha256_file(SGR_HIST_XLSX) == SGR_HIST_SHA256:
+        return SGR_HIST_XLSX, "cache"
+    SGR_HIST_XLSX.parent.mkdir(parents=True, exist_ok=True)
+    tmp = SGR_HIST_XLSX.with_name(SGR_HIST_XLSX.name + ".part")
+    source_used = "local_fallback"
+    local_src = (Path(from_dir) / SGR_HIST_XLSX.name) if from_dir else SGR_HIST_LOCAL_FALLBACK
+
+    if from_dir is None:
+        try:
+            req = urllib.request.Request(SGR_HIST_URL, headers={"User-Agent": "usfq-mlops-taller2/1.0"})
+            with urllib.request.urlopen(req, timeout=timeout) as resp, tmp.open("wb") as out:
+                shutil.copyfileobj(resp, out, length=1 << 20)
+            if sha256_file(tmp) == SGR_HIST_SHA256:
+                tmp.replace(SGR_HIST_XLSX)
+                return SGR_HIST_XLSX, "nextcloud"
+            tmp.unlink(missing_ok=True)
+        except Exception as exc:
+            tmp.unlink(missing_ok=True)
+            print(f"Aviso Nextcloud ({exc}); usando fallback local {local_src}", flush=True)
+
+    if not local_src.exists():
+        raise SystemExit(f"No se pudo descargar desde Nextcloud ni existe copia local: {local_src}")
+    shutil.copy2(local_src, tmp)
+    got = sha256_file(tmp)
+    if got != SGR_HIST_SHA256:
+        tmp.unlink(missing_ok=True)
+        raise SystemExit(f"SHA-256 inesperado de {SGR_HIST_XLSX.name}: {got}")
+    tmp.replace(SGR_HIST_XLSX)
+    return SGR_HIST_XLSX, source_used
 
 
 def build_mit_frame(raw: dict) -> pd.DataFrame:

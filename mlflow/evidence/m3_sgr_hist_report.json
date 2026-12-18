@@ -1,0 +1,246 @@
+{
+  "fuente_cruda": {
+    "archivo": "Base_Eventos_2010_2023.xlsx",
+    "sha256": "0539c7e7e0b1c1101e9da6e52971f21157f733e93a2da3fce406a67004b7a414",
+    "licencia": "no declarada (acceso público en Nextcloud SGR; LOTAIP 2023)",
+    "n_raw": 66046,
+    "n_en_ventana_2010_2023": 66046,
+    "duplicados_eliminados": 2452,
+    "n_dedup": 63594,
+    "ids_repetidos": 0
+  },
+  "geocodificacion": {
+    "n_eventos": 63594,
+    "asignado_espacial": 63443,
+    "asignado_cod_canton_declarado": 151,
+    "perdidos": 0,
+    "pct_espacial": 99.7626,
+    "pct_cod_canton_declarado": 0.2374,
+    "pct_perdido": 0.0,
+    "cantones_oficiales": 221,
+    "cantones_con_eventos": 221,
+    "znd_excluidas": [
+      "EL PIEDRERO",
+      "LAS GOLONDRINAS",
+      "MANGA DEL CURA"
+    ],
+    "eventos_en_znd_reasignados": 10
+  },
+  "eventos_por_anio_2010_2023": {
+    "2010": 1044,
+    "2011": 1575,
+    "2012": 3653,
+    "2013": 3842,
+    "2014": 3221,
+    "2015": 3582,
+    "2016": 4002,
+    "2017": 5966,
+    "2018": 6840,
+    "2019": 5648,
+    "2020": 5033,
+    "2021": 4694,
+    "2022": 5430,
+    "2023": 9064
+  },
+  "criterio_y_vial_sgr": "y_vial_sgr = >=1 evento SGR en (canton_id, semana ISO) con afecta_via | (m_vias_afectadas > 0) | cierre_vial, donde afecta_via = (m_vias_afectadas > 0) | cat_via_orden | via_alterna_informada y cierre_vial = afecta_via & estado in {cerrada, parcialmente habilitada}.",
+  "aporte_condiciones_2010_2021": {
+    "n_eventos_2010_2021": 49100,
+    "total_y_vial_sgr": 9556,
+    "m_vias_afectadas_gt_0": 9110,
+    "cat_via_orden": 3400,
+    "via_alterna_informada": 729,
+    "cierre_vial": 87,
+    "aporte_exclusivo_cat_sobre_metros": 40,
+    "aporte_exclusivo_via_alterna_sobre_metros_y_cat": 406,
+    "aporte_exclusivo_cierre_sobre_afecta_via": 0
+  },
+  "prevalencia_2010_2021_por_anio_estacion": [
+    {
+      "anio": 2010,
+      "estacion": "lluviosa",
+      "filas": 4641,
+      "positivos": 3,
+      "prevalencia": 0.0006
+    },
+    {
+      "anio": 2010,
+      "estacion": "seca",
+      "filas": 6851,
+      "positivos": 16,
+      "prevalencia": 0.0023
+    },
+    {
+      "anio": 2011,
+      "estacion": "lluviosa",
+      "filas": 4641,
+      "positivos": 107,
+      "prevalencia": 0.0231
+    },
+    {
+      "anio": 2011,
+      "estacion": "seca",
+      "filas": 6851,
+      "positivos": 75,
+      "prevalencia": 0.0109
+    },
+    {
+      "anio": 2012,
+      "estacion": "lluviosa",
+      "filas": 4862,
+      "positivos": 271,
+      "prevalencia": 0.0557
+    },
+    {
+      "anio": 2012,
+      "estacion": "seca",
+      "filas": 6630,
+      "positivos": 42,
+      "prevalencia": 0.0063
+    },
+    {
+      "anio": 2013,
+      "estacion": "lluviosa",
+      "filas": 4862,
+      "positivos": 192,
+      "prevalencia": 0.0395
+    },
+    {
+      "anio": 2013,
+      "estacion": "seca",
+      "filas": 6630,
+      "positivos": 176,
+      "prevalencia": 0.0265
+    },
+    {
+      "anio": 2014,
+      "estacion": "lluviosa",
+      "filas": 4862,
+      "positivos": 305,
+      "prevalencia": 0.0627
+    },
+    {
+      "anio": 2014,
+      "estacion": "seca",
+      "filas": 6630,
+      "positivos": 158,
+      "prevalencia": 0.0238
+    },
+    {
+      "anio": 2015,
+      "estacion": "lluviosa",
+      "filas": 4862,
+      "positivos": 386,
+      "prevalencia": 0.0794
+    },
+    {
+      "anio": 2015,
+      "estacion": "seca",
+      "filas": 6851,
+      "positivos": 225,
+      "prevalencia": 0.0328
+    },
+    {
+      "anio": 2016,
+      "estacion": "lluviosa",
+      "filas": 4641,
+      "positivos": 461,
+      "prevalencia": 0.0993
+    },
+    {
+      "anio": 2016,
+      "estacion": "seca",
+      "filas": 6851,
+      "positivos": 291,
+      "prevalencia": 0.0425
+    },
+    {
+      "anio": 2017,
+      "estacion": "lluviosa",
+      "filas": 4641,
+      "positivos": 698,
+      "prevalencia": 0.1504
+    },
+    {
+      "anio": 2017,
+      "estacion": "seca",
+      "filas": 6851,
+      "positivos": 268,
+      "prevalencia": 0.0391
+    },
+    {
+      "anio": 2018,
+      "estacion": "lluviosa",
+      "filas": 4862,
+      "positivos": 353,
+      "prevalencia": 0.0726
+    },
+    {
+      "anio": 2018,
+      "estacion": "seca",
+      "filas": 6630,
+      "positivos": 245,
+      "prevalencia": 0.037
+    },
+    {
+      "anio": 2019,
+      "estacion": "lluviosa",
+      "filas": 4862,
+      "positivos": 467,
+      "prevalencia": 0.0961
+    },
+    {
+      "anio": 2019,
+      "estacion": "seca",
+      "filas": 6630,
+      "positivos": 316,
+      "prevalencia": 0.0477
+    },
+    {
+      "anio": 2020,
+      "estacion": "lluviosa",
+      "filas": 4862,
+      "positivos": 374,
+      "prevalencia": 0.0769
+    },
+    {
+      "anio": 2020,
+      "estacion": "seca",
+      "filas": 6851,
+      "positivos": 213,
+      "prevalencia": 0.0311
+    },
+    {
+      "anio": 2021,
+      "estacion": "lluviosa",
+      "filas": 4641,
+      "positivos": 436,
+      "prevalencia": 0.0939
+    },
+    {
+      "anio": 2021,
+      "estacion": "seca",
+      "filas": 6851,
+      "positivos": 301,
+      "prevalencia": 0.0439
+    }
+  ],
+  "nota_ceguera_2022_2023": "La prevalencia y desglose de y_vial_sgr en 2022-2023 se omiten aquí para preservar la ceguera del test hasta hist_test.lock.",
+  "equivalencia_2025_2026_sgr_only": {
+    "n_eventos_2025_2026": 11810,
+    "categoriadelavia_notna": 3159,
+    "formula_historica_afecta_via": 3159,
+    "concordancia_exacta": true,
+    "cierre_sin_cat": 1,
+    "viaalterna_informada": 0
+  },
+  "cantones_post_2010": {
+    "Quinsaloma (1213)": "Creado 2007-11-20; presente en geoBoundaries 2019 y SGR desde 2010.",
+    "La Concordia (2302)": "Creado 2007-11-26 como 0808 (Esmeraldas), transferido a Santo Domingo (2302) en 2012-2013; Base_Eventos_2010_2023 ya homologa todos sus registros a 2302 (0 filas en 0808).",
+    "Zonas No Delimitadas (El Piedrero, Las Golondrinas, Manga del Cura)": "Resueltas 2015-2017 hacia La Troncal (0304), Cotacachi (1003) y El Carmen (1304); excluidas como polígonos propios y reasignadas vía cod_canton_declarado.",
+    "Sevilla Don Bosco (1413)": "Creado en 2024 (después de 2010-2023) por escisión de Morona (1401); sus coordenadas históricas y de 2025-2026 caen dentro de Morona en geoBoundaries 2019."
+  },
+  "sha256_silver_hist": {
+    "sgr_hist_2010_2023.csv": "f78eba6def19da622c744b30db232c043b8955dc13a62a0f310ebecba656d580",
+    "cantones_hist_2010_2023.csv": "dc24ff6836d03a97e956a8a12ff3ad1a2e902bfd87e5d618062ef11db66ee617"
+  }
+}

@@ -37,11 +37,35 @@ EXPECTED_SILVER_SHA256 = {
 # --- gold
 GOLD_PANEL = GOLD / f"panel_canton_semana_{STAMP}.csv"
 
+# --- histórico SGR 2010-2023 + ERA5 2009-2023 (rama feat/historico-2010-2023)
+BRONZE_SGR_HIST_DIR = BRONZE / "sgr_hist"
+SGR_HIST_FILENAME = "Base_Eventos_2010_2023.xlsx"
+SGR_HIST_XLSX = BRONZE_SGR_HIST_DIR / SGR_HIST_FILENAME
+SGR_HIST_URL = "https://nube.gestionderiesgos.gob.ec/index.php/s/TsitSZMBbzgEZtS/download"
+SGR_HIST_SHA256 = "0539c7e7e0b1c1101e9da6e52971f21157f733e93a2da3fce406a67004b7a414"
+SGR_HIST_LOCAL_FALLBACK = (
+    Path.home() / "Documents" / "Job" / "USFQ" / "DataHub" / "Keyword" / "data" / "raw" / "sgr" / SGR_HIST_FILENAME
+)
+BRONZE_RAIN_HIST_DIR = BRONZE / "open_meteo_hist"
+SILVER_SGR_HIST = SILVER / "sgr_hist_2010_2023.csv"
+SILVER_CANTONES_HIST = SILVER / "cantones_hist_2010_2023.csv"
+SILVER_RAIN_HIST = SILVER / "lluvia_semanal_hist_2009_2023.csv"
+GOLD_PANEL_HIST = GOLD / "panel_hist_2010_2023.csv"
+GOLD_PANEL_EXT = GOLD / "panel_ext_2025_2026_sgr.csv"
+EXPORT_V2 = MLFLOW_DIR / "export_v2"
+EXPERIMENT_HIST = "taller2-historico-2010-2023"
+ALIAS_CHALLENGER = "challenger"
+ZND_NAMES = {"EL PIEDRERO", "LAS GOLONDRINAS", "MANGA DEL CURA"}
+
 SOURCES = {
     "sgr": {"nombre": "SGR EVENT_ADV_HOST (Secretaría de Gestión de Riesgos)",
             "url": "https://sgrportal.gestionderiesgos.gob.ec/server/rest/services/Hosted/EVENT_ADV_HOST/FeatureServer/0",
             "licencia": "no declarada; uso conforme a la LOTAIP 2023 (arts. 4 y 7) según interpretación del autor, no es una licencia",
             "versionado": "16 campos no personales (sin nombres ni usuarios)"},
+    "sgr_hist": {"nombre": "SGR Eventos Peligrosos 2010-2023 (Base_Eventos_2010_2023.xlsx, Nextcloud SGR)",
+                 "url": SGR_HIST_URL,
+                 "licencia": "no declarada (acceso público y gratuito en URL oficial; LOTAIP 2023, no es una licencia)",
+                 "versionado": "Excel crudo en DVC (sin campos personales en silver; SHA-256 verificado)"},
     "mit": {"nombre": "MIT Eventos Adversos de la Red Vial Estatal",
             "url": "https://services6.arcgis.com/7VeuPjsMUY1CwfEq/arcgis/rest/services/Eventos_Adversos/FeatureServer/0",
             "licencia": "no declarada (licenseInfo vacío); LOTAIP 2023",
