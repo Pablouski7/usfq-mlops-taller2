@@ -1,6 +1,18 @@
 # Datos del proyecto (arquitectura medallion)
 
-Este directorio organiza los datos del panel cantón-semana de afectación vial en Ecuador en tres capas (*bronze*, *silver* y *gold*), congeladas a la fecha de captura `2026-12-05`. Todas las cifras de calidad, geocodificación y resúmenes criptográficos (*Secure Hash Algorithm 256-bit*, SHA-256) proceden de `mlflow/evidence/data_quality.json`, `mlflow/evidence/geocoding.json`, `src/taller1/config.py` y `data/bronze/SHA256SUMS`.
+Este directorio organiza los datos del panel cantón-semana de afectación vial en Ecuador en tres capas (*bronze*, *silver* y *gold*), congeladas a la fecha de captura `2026-12-05`. Las carpetas `data/bronze/`, `data/silver/` y `data/gold/` **no se versionan en Git**: se gestionan con **DVC** (`data/bronze.dvc`, `data/silver.dvc`, `data/gold.dvc`) contra el remoto privado configurado en `.dvc/config` (`../../../dvc-remote-taller2`, migrable a `gs://<BUCKET>/dvc-store`). Todas las cifras de calidad, geocodificación y resúmenes criptográficos (*Secure Hash Algorithm 256-bit*, SHA-256) proceden de `mlflow/evidence/data_quality.json`, `mlflow/evidence/geocoding.json`, `src/taller1/config.py` y `data/bronze/SHA256SUMS`.
+
+### Recuperación reproducible con DVC y script de fuentes públicas
+
+```bash
+# Recuperar datos y store MLflow desde el remoto DVC
+dvc pull
+
+# Verificar fuentes públicas abiertas (geoBoundaries y Open-Meteo ERA5) y SHA256SUMS de bronze
+PYTHONPATH=src python scripts/fetch_public_sources.py
+```
+
+Para descargar adicionalmente la geometría completa `geoBoundaries-ECU-ADM2.geojson` (si faltase en local) desde su URL oficial y validar su SHA-256: `PYTHONPATH=src python scripts/fetch_public_sources.py --fetch-geometry`. Las fuentes SGR y MIT carecen de licencia explícita declarada y el JSON crudo del MIT contiene datos personales, por lo que no se redistribuyen en Git.
 
 ## 1. Capa bronze (`data/bronze/`)
 
@@ -62,7 +74,7 @@ python -m taller1.data.quality
 
 ### Esquema, particiones y prevención de fuga (`mlflow/evidence/data_quality.json`)
 
-- **Dimensiones:** 19360 filas × 47 columnas, 220 cantones y 0 duplicados en la clave `(canton_id, semana)`.
+- **Dimensiones:** 19360 filas × 90 columnas, 220 cantones y 0 duplicados en la clave `(canton_id, semana)`.
 - **Universo:** los 220 cantones con al menos un evento SGR o MIT observado durante el periodo de entrenamiento (`train`), definido sin consultar validación ni prueba (`src/taller1/data/gold.py`, `tests/test_gold.py`).
 - **Variable objetivo (`y_afectacion`):** vale `1` si en la semana ISO *t* existe al menos un evento SGR con `categoriadelavia` informada o al menos un evento MIT en el cantón; vale `0` cuando no hay registro en estas fuentes (no equivale a ausencia de afectación física).
 - **Particiones temporales** (asignadas por el jueves de la semana ISO para asociar cada semana a un único mes):
@@ -74,12 +86,12 @@ python -m taller1.data.quality
 | `test` | 17 | `2026-05-04` a `2026-08-24` | 3740 | 101 | 0.0270 | 0 % |
 | `futuro` | 1 | `2026-08-31` | 220 | sin etiqueta | no aplica | 0 % (empleada solo en inferencia de ejemplo, `inference_example.json`) |
 
-- **Características del modelo (`FEATURES_MAIN`, 29 columnas en `src/taller1/data/gold.py` y `mlflow/export/schema.json`):**
-  - Rezagos e historial del objetivo y conteos (16 columnas, todas con `shift(1)`): `y_lag1`, `y_lag2`, `y_lag3`, `y_lag4`, `y_sum4`, `y_sum12`, `vial_sum4`, `vial_sum12`, `mit_lag1`, `mit_sum4`, `mit_sum12`, `nov_lag1`, `nov_sum4`, `nov_sum12`, `tasa_hist` (tasa acumulada hasta *t*-1 suavizada con prioridad fija `0.15` y peso `4.0`), `hist_sem`.
-  - Estacionalidad de calendario (5 columnas, derivadas del jueves ISO): `mes_sin`, `mes_cos`, `sem_sin`, `sem_cos`, `lluviosa`.
-  - Precipitación rezagada (4 columnas, hasta *t*-1): `rain_lag1`, `rainmax_lag1`, `rain_acc2`, `rain_acc4`.
-  - Geografía estática (4 columnas): `lon_c`, `lat_c`, `region` y `provincia`.
-  - Las columnas `rain_t` y `rainmax_t` existen en el CSV solo para trazabilidad de variantes descriptivas, pero están excluidas de `FEATURES_MAIN`.
+- **Características del modelo (`FEATURES_MAIN` 29 cols, `FEATURES_F123` 59 cols, `FEATURES_LR_STABLE` 28 cols y `FEATURES_BLEND` 64 cols en `src/taller1/data/gold.py` y `release/schema.json`):**
+  - `FEATURES_MAIN` (29 columnas base, todas con `shift(1)`): 16 rezagos/ventanas (`y_lag1..4`, `y_sum4/12`, `vial_sum4/12`, `mit_lag1`, `mit_sum4/12`, `nov_lag1`, `nov_sum4/12`, `tasa_hist`, `hist_sem`), 5 de calendario (`mes_sin/cos`, `sem_sin/cos`, `lluviosa`), 4 de lluvia (`rain_lag1`, `rainmax_lag1`, `rain_acc2`, `rain_acc4`) y 4 geográficas estáticas (`lon_c`, `lat_c`, `region`, `provincia`).
+  - Bloque **F1** (`F1_COMPACT` + auxiliares para `LogReg`): pooling jerárquico `tasa_hist_hier`, `logit_tasa_hier`, `prov_rate_hist`; separación física de eventos SGR en `morf_nov_sum4` (morfoclimático no vial) vs `inc_sum4` (incendios forestales); severidad `restr_sum4`; recencia y tasas normalizadas `y_ewm4`, `y_ewm12`, `vial_ewm4`, `y_rate4`, `y_rate12`, `log_weeks_since_y`.
+  - Bloque **F2** (`F2_COMPACT`, 9 columnas): vecindad provincial leave-one-out (`prov_y_lag1_loo`, `prov_y_rate4_loo`, `prov_rain_lag1_loo` usando conteo fijo de cantones por provincia para mantener valores finitos en `futuro`), tasas recientes regional/nacional (`reg_y_rate4`, `nat_y_rate4`) y k-NN geográfico haversine de 5 vecinos (`knn5_y_lag1`, `knn5_y_rate4`, `knn5_tasa_hier`, `knn5_rain_lag1`).
+  - Bloque **F3** (`F3_COMPACT`, 14 columnas): lluvia completa desde diciembre 2024 sin truncamiento (`rain_lag1_fix`, `rainmax_lag1_fix`, `rain_acc2_fix`, `rain_acc4_fix`, `rain_anom_ratio`, `rain_acc4_ratio`, `rain_log1p_lag1`, `rain_log1p_acc4`) y estacionalidad de 1.er armónico de Fourier por región (`amazonia_f_sin1/cos1`, `sierra_f_sin1/cos1`, `costa_f_sin1/cos1`).
+  - Las columnas `rain_t` y `rainmax_t` existen en el CSV solo para trazabilidad de variantes descriptivas, pero están excluidas de todos los conjuntos de entrenamiento (`FEATURES_MAIN`, `FEATURES_F123`, `FEATURES_LR_STABLE`, `FEATURES_BLEND`).
 - **Lectura reproducible en coma flotante:** `load_gold()` en `src/taller1/data/gold.py` carga el CSV con `float_precision="round_trip"`. El analizador por defecto de pandas puede diferir en el último bit decimal respecto al DataFrame en memoria y modificar los umbrales de discretización de `HistGradientBoostingClassifier`.
 
 ## 4. Hashes SHA-256 esperados
@@ -97,7 +109,7 @@ Todos los resúmenes criptográficos siguientes provienen de `src/taller1/config
 | `silver` | `cantones_ecu_20261205.csv` | `2b7d5ea4392a704dbe229c9cfdfeab9c8fc2bf476001369725eeadd81beef27f` |
 | `silver` | `mit_canton_20261205.csv` | `35e9f9d1627cbef416a7fca0926b59457c303b722d259afabf7b9d3ffbd05bf2` |
 | `silver` | `lluvia_semanal_canton_20261205.csv` | `fbb4153719efe3fd5a9c997b04d6daead292edb63d63136dc3ef9f4703f4772a` |
-| `gold` | `panel_canton_semana_20261205.csv` | `fc17a7b5e10bb65d5f75e2bd3fd1cd7be9636489b11c5e38dbab9b927224a5a4` |
+| `gold` | `panel_canton_semana_20261205.csv` | `d44c721adb8ef57c711a46a250d1a20ca2bab1960002a4558d66cd0d855f2f23` |
 
 Para verificar la integridad de todas las capas en local:
 
