@@ -1,6 +1,6 @@
 outs:
-- md5: 45f82a0958859ae239197099e718ccec.dir
-  size: 16710872
-  nfiles: 1
+- md5: 0f449306cb17bf436d7dfd1b637d770c.dir
+  size: 169979289
+  nfiles: 3
   hash: md5
   path: gold

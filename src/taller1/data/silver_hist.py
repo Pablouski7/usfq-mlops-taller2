@@ -219,7 +219,8 @@ def _fetch_rain_hist_batch(lats: list[float], lons: list[float]) -> list | dict:
             with urllib.request.urlopen(f"{RAIN_URL}?{q}", timeout=120) as r:
                 return json.loads(r.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
-            wait = 65 * (attempt + 1)
+            retry_after = e.headers.get("Retry-After") if e.headers else None
+            wait = (int(retry_after) + 5) if (retry_after and retry_after.isdigit()) else 65 * (attempt + 1)
             print(f"HTTP {e.code} en Open-Meteo; esperando {wait}s", flush=True)
             time.sleep(wait)
         except (urllib.error.URLError, TimeoutError, OSError) as e:
@@ -361,7 +362,13 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--fetch-rain", action="store_true", help="descarga lluvia ERA5 2009-2023 desde Open-Meteo")
     ap.add_argument("--skip-rain", action="store_true", help="omite construir lluvia semanal (solo SGR y cantones)")
+    ap.add_argument("--rain-only", action="store_true", help="solo descarga/agrega lluvia semanal (requiere cantones)")
     args = ap.parse_args()
+
+    if args.rain_only:
+        build_rain_hist(allow_fetch=args.fetch_rain)
+        print(f"Lluvia hist OK: {SILVER_RAIN_HIST} (sha256={sha256_file(SILVER_RAIN_HIST)})")
+        return
 
     if not GEO_FULL.exists():
         raise SystemExit("Falta geoBoundaries completo; ejecute scripts/fetch_public_sources.py --fetch-geometry")

@@ -2,6 +2,7 @@
 import time
 
 import numpy as np
+import pandas as pd
 from sklearn.metrics import average_precision_score, brier_score_loss, roc_auc_score
 
 from taller1.config import TOP_K
@@ -15,6 +16,7 @@ from taller1.models.metrics import (
     oe_ratio,
     precision_at_k_weekly,
 )
+from taller1.models.pipelines import to_float
 
 
 def panel_cv_splits(df, n_splits=4):
@@ -24,12 +26,28 @@ def panel_cv_splits(df, n_splits=4):
     out = []
     for tr_w, va_w in TimeSeriesSplit(n_splits=n_splits).split(weeks):
         in_train = df["semana"].isin(weeks[tr_w])
-        observed = df["n_sgr"].gt(0) | df["n_mit"].gt(0)
+        observed = df["n_sgr"].gt(0) | (df["n_mit"].gt(0) if "n_mit" in df.columns else False)
         eligible = df["canton_id"].isin(df.loc[in_train & observed, "canton_id"])
         tr = np.flatnonzero(in_train & eligible)
         va = np.flatnonzero(df["semana"].isin(weeks[va_w]) & eligible)
         if not len(tr) or not len(va):
             raise ValueError("Fold del panel sin cantones elegibles al corte de entrenamiento")
+        out.append((tr, va))
+    return out
+
+
+def annual_expanding_cv_splits(df, val_years=(2016, 2017, 2018, 2019, 2020, 2021)):
+    """Folds anuales en ventana creciente: cada fold entrena < yr y valida en el año ISO yr."""
+    thu_yr = (pd.to_datetime(df["semana"]) + pd.Timedelta(days=3)).dt.year
+    observed = df["n_sgr"].gt(0) | (df["n_mit"].gt(0) if "n_mit" in df.columns else False)
+    out = []
+    for yr in val_years:
+        in_train = thu_yr < yr
+        eligible = df["canton_id"].isin(df.loc[in_train & observed, "canton_id"])
+        tr = np.flatnonzero(in_train & eligible)
+        va = np.flatnonzero((thu_yr == yr) & eligible)
+        if not len(tr) or not len(va):
+            raise ValueError(f"Fold anual {yr} sin filas elegibles")
         out.append((tr, va))
     return out
 
@@ -52,14 +70,14 @@ def _summarize_oof(oy, op, ap, auc, br, ll, p10, t0):
     }
 
 
-def panel_cv(make_pipe, df, features, splits, calib_frac=None):
+def panel_cv(make_pipe, df, features, splits, calib_frac=None, target=TARGET, float_dtype="float64"):
     t0 = time.perf_counter()
-    y = df[TARGET].to_numpy().astype(int)
+    y = df[target].to_numpy().astype(int)
     ap, auc, br, ll, p10 = [], [], [], [], []
     oof_y, oof_p = [], []
     for tr, va in splits:
-        Xtr, ytr = df.iloc[tr][features], y[tr]
-        Xva, yva = df.iloc[va][features], y[va]
+        Xtr, ytr = to_float(df.iloc[tr], features, dtype=float_dtype), y[tr]
+        Xva, yva = to_float(df.iloc[va], features, dtype=float_dtype), y[va]
         if calib_frac is not None:
             a, b = fit_temporal_platt(make_pipe, Xtr, ytr, calib_frac=calib_frac)
         pipe = make_pipe()
@@ -72,7 +90,7 @@ def panel_cv(make_pipe, df, features, splits, calib_frac=None):
         auc.append(roc_auc_score(yva, p))
         br.append(brier_score_loss(yva, p))
         ll.append(log_loss_safe(yva, p))
-        p10.append(precision_at_k_weekly(df.iloc[va], p, TOP_K))
+        p10.append(precision_at_k_weekly(df.iloc[va], p, TOP_K, target=target))
         oof_y.append(yva)
         oof_p.append(p)
     oy = np.concatenate(oof_y)
@@ -80,8 +98,8 @@ def panel_cv(make_pipe, df, features, splits, calib_frac=None):
     return _summarize_oof(oy, op, ap, auc, br, ll, p10, t0)
 
 
-def baseline_cv(df, splits):
-    y = df[TARGET].to_numpy().astype(int)
+def baseline_cv(df, splits, target=TARGET, clim_freq_col="mes"):
+    y = df[target].to_numpy().astype(int)
     out = {}
     for name in ("persistencia", "climatologia"):
         ap = []
@@ -89,7 +107,7 @@ def baseline_cv(df, splits):
             if name == "persistencia":
                 p = persistence_score(df.iloc[va])
             else:
-                p = Climatology().fit(df.iloc[tr]).score(df.iloc[va])
+                p = Climatology(target=target, freq_col=clim_freq_col).fit(df.iloc[tr]).score(df.iloc[va])
             ap.append(average_precision_score(y[va], p))
         out[name] = {"ap_folds": ap, "ap_mean": float(np.mean(ap)), "ap_std": float(np.std(ap, ddof=1))}
     return out

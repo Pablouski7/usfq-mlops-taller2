@@ -38,7 +38,7 @@ def add_causal_features(
     # 1) SGR separado por tipo físico: morfoclimático no vial vs incendios
     s = sgr[sgr["canton_id"] != ""].copy()
     s["semana"] = week_start_fn(s["fecha"])
-    s["vial"] = s["categoriadelavia"].notna()
+    s["vial"] = s["vial"].astype(bool) if "vial" in s.columns else s["categoriadelavia"].notna()
     evento = s["evento"].astype(str) if "evento" in s.columns else pd.Series("", index=s.index)
     s["es_incendio"] = evento.str.contains("Incendio", case=False, na=False)
     s["es_morfoclim"] = evento.str.upper().str.contains(

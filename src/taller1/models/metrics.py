@@ -70,21 +70,21 @@ def metrics(y, p, prefix=""):
             f"{prefix}prevalencia": float(np.mean(y))}
 
 
-def ap_by_region(df, p):
+def ap_by_region(df, p, target=TARGET):
     out = {}
     for r, idx in df.groupby("region").indices.items():
-        y = df[TARGET].to_numpy()[idx]
+        y = df[target].to_numpy()[idx]
         out[r] = float(average_precision_score(y, p[idx])) if 0 < y.sum() < len(y) else float("nan")
     return out
 
 
-def boot_ci(df, p, reps=500):
+def boot_ci(df, p, reps=500, target=TARGET):
     """IC 95% del AP por bootstrap de SEMANAS (bloques; preserva la dependencia entre cantones)."""
     rng = np.random.default_rng(SEED)
     weeks = df["semana"].to_numpy()
     uw = np.unique(weeks)
     idx = {w: np.where(weeks == w)[0] for w in uw}
-    y = df[TARGET].to_numpy()
+    y = df[target].to_numpy()
     out = []
     for _ in range(reps):
         sel = np.concatenate([idx[w] for w in rng.choice(uw, len(uw))])
@@ -93,7 +93,7 @@ def boot_ci(df, p, reps=500):
     return float(np.percentile(out, 2.5)), float(np.percentile(out, 97.5))
 
 
-def precision_at_k_weekly(df, p, k=TOP_K):
+def precision_at_k_weekly(df, p, k=TOP_K, target=TARGET):
     """Media semanal de la precisión entre los k cantones con mayor score (lectura operativa: priorizar k cantones)."""
-    d = pd.DataFrame({"semana": df["semana"].to_numpy(), "y": df[TARGET].to_numpy(), "p": np.asarray(p, float)})
+    d = pd.DataFrame({"semana": df["semana"].to_numpy(), "y": df[target].to_numpy(), "p": np.asarray(p, float)})
     return float(np.mean([g.nlargest(k, "p")["y"].mean() for _, g in d.groupby("semana")]))

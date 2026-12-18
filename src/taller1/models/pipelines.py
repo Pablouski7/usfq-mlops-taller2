@@ -66,9 +66,9 @@ def make_clf(family, **p):
 COMPLEXITY = {"logreg": 1, "hgb": 2, "rf": 3, "blend": 4}
 
 
-def to_float(df, features):
+def to_float(df, features, dtype="float64"):
     X = df[features].copy()
     for c in X.columns:
         if c not in CAT:
-            X[c] = X[c].astype("float64")
+            X[c] = X[c].astype(dtype)
     return X
