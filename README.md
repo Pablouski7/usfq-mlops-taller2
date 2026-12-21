@@ -30,8 +30,9 @@
 
 Los directorios `data/bronze/`, `data/silver/`, `data/gold/` y `mlflow/tracking/` están excluidos de Git mediante `data/.gitignore` y `mlflow/.gitignore`, y se versionan con **DVC** usando dos remotos configurados en [`.dvc/config`](.dvc/config):
 
-- **`pandora` (remoto oficial por defecto):** `/home/pablouski7/Projects/usfq-mlops/state/dvc-remote-taller2` en Pandora (`ssh pandora-vpn`).
-- **`local` (respaldo local en Leviatán):** `../../../dvc-remote-taller2`.
+- **`privado` (remoto por defecto):** almacenamiento privado del autor, fuera de internet; su ruta real va en `.dvc/config.local` (no versionado), por lo que el repositorio no expone rutas ni hosts.
+- **`local` (respaldo):** directorio hermano `../../../dvc-remote-taller2`.
+- Para usar otro almacenamiento (por ejemplo un bucket GCS privado): `dvc remote add -d -f privado gs://<bucket>/dvc-store`.
 
 - **Descriptor y hashes del dataset:**
   - `data/gold/panel_hist_2010_2023.csv`: SHA-256 `249a32dac0a4109f3d4048e3a73c71445421aea5a836b0fb2778931fa1819de3` (`161330` filas × `82` cols, `221` cantones; `data/gold.dvc`).
@@ -42,9 +43,9 @@ Los directorios `data/bronze/`, `data/silver/`, `data/gold/` y `mlflow/tracking/
 
 - **Procedimiento de recuperación paso a paso:**
   ```bash
-  # 1. Recuperar datos y snapshot MLflow desde el remoto DVC oficial en Pandora (default = pandora)
+  # 1. Recuperar datos y snapshot MLflow desde el remoto DVC privado (default = privado)
   dvc pull
-  # Alternativa en Leviatán usando el remoto local de respaldo:
+  # Alternativa con el remoto local de respaldo:
   # dvc pull -r local
   dvc status   # debe devolver: Data and pipelines are up to date.
 
@@ -72,24 +73,24 @@ Los directorios `data/bronze/`, `data/silver/`, `data/gold/` y `mlflow/tracking/
 - **Registro:** `afectacion-vial-canton-semana` **`v2` `@candidate`** (`run_id` `70a4ccd3ed7b461c8128651649b5bb17`, etiquetas `data=sgr_hist_2010_2023`, `label=y_vial_sgr`; promovido desde `@challenger`) y **`v1` `@previous`** (`run_id` `78aee2dab9374a2985facd0627a1451e`, respaldo de rollback).
 - **Manifiesto de release ([`release/manifest.json`](release/manifest.json), `v2`):** generado por [`scripts/prepare_release.py`](scripts/prepare_release.py) desde [`mlflow/export_v2/`](mlflow/export_v2/), fija `code_commit` (`f59b1ce8dac3283bd493fa7a84731a33da9eac9d`, commit del export y release `v2`; el entrenamiento y la evaluación ciega se hicieron en `58ef131c2e4398ff29f994f0957f846896997aeb`), hashes `datasets_sha256` (`gold_panel=249a32da...`), `model_sha256` (`3dbd8a9a1ffa63d4eedf5b4f173c8ef77971e0581e6220c29a69307e8369192d`), `canton_features_sha256` (`c543d8731663cace8f6da974144e7a7961d6bc0fb47574e5b8e6a656002ff744`), parámetros de calibración (`platt_a=0.99171672`, `platt_b=-0.11300299`, `calib_frac=0.25`) y las 8 dependencias exactas de [`requirements-serve.txt`](requirements-serve.txt).
 
-### Servidor oficial de MLflow en Pandora y auditoría del tracking
+### Servidor oficial de MLflow (privado) y auditoría del tracking
 
-El tracking y el Model Registry oficiales viven en el servidor MLflow de **Pandora** (`~/Projects/usfq-mlops/state/tracking`, servido por el contenedor `usfq-mlops-mlflow-1` en `127.0.0.1:15000`), al que se accede directamente desde Pandora o por túnel SSH desde Leviatán. El store local `mlflow/tracking/` se conserva además como respaldo portátil versionado en DVC (`scripts/migrate_mlflow_to_pandora.py`).
+El tracking y el Model Registry oficiales viven en el servidor MLflow privado (contenedor Docker de MLflow escuchando en `127.0.0.1:15000`), al que se accede en el propio servidor o por túnel SSH. El store local `mlflow/tracking/` se conserva además como respaldo portátil versionado en DVC (`scripts/migrate_mlflow_store.py`).
 
-**Correspondencia de `run_id` tras la migración:** la migración a Pandora recrea los runs, por lo que el servidor asigna IDs nuevos. El manifiesto, la API y esta documentación usan el `run_id` original (el que quedó grabado en el artefacto); en el servidor de Pandora cada run y cada versión registrada llevan la etiqueta `run_id_original_local` que los enlaza:
+**Correspondencia de `run_id` tras la migración:** la migración al servidor privado recrea los runs, por lo que el servidor asigna IDs nuevos. El manifiesto, la API y esta documentación usan el `run_id` original (el que quedó grabado en el artefacto); en el servidor MLflow privado cada run y cada versión registrada llevan la etiqueta `run_id_original_local` que los enlaza:
 
-| Versión | Alias | `run_id` original (manifiesto, API, store DVC) | `run_id` en MLflow Pandora (exp.) |
+| Versión | Alias | `run_id` original (manifiesto, API, store DVC) | `run_id` en MLflow privado (exp.) |
 |---|---|---|---|
 | `v2` | `@candidate` | `70a4ccd3ed7b461c8128651649b5bb17` | `415b6fa2038a47e6907b59d3afb06b64` (exp. `6`, `taller2-historico-2010-2023`) |
 | `v1` | `@previous` | `78aee2dab9374a2985facd0627a1451e` | `738183ffeba84113a48b9a17fc9cff9e` (exp. `5`, `taller1-entrega-panel`) |
 
-Capturas del servidor de Pandora (2026-12-20): [registro con aliases](mlflow/evidence/figures/mlflow_ui_registered_model.png), [versión 2](mlflow/evidence/figures/mlflow_ui_model_v2.png), [runs de `v2`](mlflow/evidence/figures/mlflow_ui_runs_list_v2.png) y [runs de `v1`](mlflow/evidence/figures/mlflow_ui_runs_list.png).
+Capturas del servidor MLflow privado (2026-12-20): [registro con aliases](mlflow/evidence/figures/mlflow_ui_registered_model.png), [versión 2](mlflow/evidence/figures/mlflow_ui_model_v2.png), [runs de `v2`](mlflow/evidence/figures/mlflow_ui_runs_list_v2.png) y [runs de `v1`](mlflow/evidence/figures/mlflow_ui_runs_list.png).
 
-**Acceso del docente a los artefactos:** el servidor MLflow y el remoto DVC están en un host privado (Pandora, por VPN) y no se exponen a internet, porque las fuentes no declaran licencia y el repositorio no redistribuye datos crudos. Lo que el docente puede revisar sin credenciales está en Git: el release completo ([`release/`](release/), con modelo, manifiesto y hashes), los descriptores `.dvc` con los MD5 de cada versión de datos, las evidencias de MLflow (CSV, JSON y capturas) y el script [`scripts/fetch_public_sources.py`](scripts/fetch_public_sources.py) para regenerar los datos desde las URL oficiales y comprobar sus SHA-256. Si se requiere el store de MLflow o el remoto DVC, se comparte bajo solicitud (acceso SSH temporal o una copia en un bucket privado con lectura para la cuenta del docente). El modelo también está desplegado y accesible en el Taller 3.
+**Acceso del docente a los artefactos:** el servidor MLflow y el remoto DVC están en un servidor privado del autor y no se exponen a internet, porque las fuentes no declaran licencia y el repositorio no redistribuye datos crudos. Lo que el docente puede revisar sin credenciales está en Git: el release completo ([`release/`](release/), con modelo, manifiesto y hashes), los descriptores `.dvc` con los MD5 de cada versión de datos, las evidencias de MLflow (CSV, JSON y capturas) y el script [`scripts/fetch_public_sources.py`](scripts/fetch_public_sources.py) para regenerar los datos desde las URL oficiales y comprobar sus SHA-256. Si se requiere el store de MLflow o el remoto DVC, se comparte bajo solicitud (acceso SSH temporal o una copia en un bucket privado con lectura para la cuenta del docente). El modelo también está desplegado y accesible en el Taller 3.
 
 ```bash
-# 1. Desde Leviatán: abrir túnel SSH hacia MLflow en Pandora (omitir si ya estás en Pandora)
-ssh -N -L 15000:127.0.0.1:15000 pandora-vpn &
+# 1. Abrir túnel SSH hacia el servidor MLflow privado (omitir si se ejecuta en el mismo servidor)
+ssh -N -L 15000:127.0.0.1:15000 <servidor-mlflow> &
 TUNNEL_PID=$!
 
 # 2. Verificar trazabilidad y paridad (1e-12) para @candidate (v2) y @previous (v1)
@@ -101,7 +102,7 @@ python scripts/verify_tracking.py --export mlflow/export --experiment taller1-en
 kill "$TUNNEL_PID"
 ```
 
-Para regenerar el entrenamiento completo desde `train+val`, export y release en Pandora:
+Para regenerar el entrenamiento completo desde `train+val`, export y release contra el servidor MLflow:
 ```bash
 export MLFLOW_TRACKING_URI=http://127.0.0.1:15000 PYTHONPATH=src
 python -m taller1.train.hist_sweep
@@ -147,7 +148,7 @@ curl -sS -i -X POST http://127.0.0.1:8001/predict -H "Content-Type: application/
 docker rm -f t2-api
 ```
 
-La imagen `usfq-mlops-taller2-api:latest` construida en Pandora pesa `468 MB` sin comprimir (`150.1 MB` comprimida, contexto `1.19 MB` gracias a [`.dockerignore`](.dockerignore)) y produce respuestas bit a bit idénticas entre las pruebas locales y Docker en Pandora (evidencias `v2` guardadas en [`mlflow/evidence/api/`](mlflow/evidence/api/) y [`mlflow/evidence/pandora/`](mlflow/evidence/pandora/)).
+La imagen `usfq-mlops-taller2-api:latest` construida localmente pesa `468 MB` sin comprimir (`150.1 MB` comprimida, contexto `1.19 MB` gracias a [`.dockerignore`](.dockerignore)) y produce respuestas bit a bit idénticas entre las pruebas locales y Docker (evidencias `v2` guardadas en [`mlflow/evidence/api/`](mlflow/evidence/api/) y [`mlflow/evidence/servidor/`](mlflow/evidence/servidor/)).
 
 ---
 

@@ -7,7 +7,7 @@
 
 - **Versión Registry, run, commit, hash del dataset y del modelo:**
   - **Modelo registrado en MLflow (`afectacion-vial-canton-semana`):**
-    - **`v2` `@candidate`** (modelo activo empaquetado en `release/`; registrado inicialmente como `@challenger` en M3 y promovido a `@candidate`): `run_id` `70a4ccd3ed7b461c8128651649b5bb17` (`final-hist-finalista-blend-trial007`, tags `data=sgr_hist_2010_2023`, `label=y_vial_sgr`; en el servidor MLflow de Pandora, tras la migración, corresponde al run `415b6fa2038a47e6907b59d3afb06b64` con la etiqueta `run_id_original_local`).
+    - **`v2` `@candidate`** (modelo activo empaquetado en `release/`; registrado inicialmente como `@challenger` en M3 y promovido a `@candidate`): `run_id` `70a4ccd3ed7b461c8128651649b5bb17` (`final-hist-finalista-blend-trial007`, tags `data=sgr_hist_2010_2023`, `label=y_vial_sgr`; en el servidor MLflow privado, tras la migración, corresponde al run `415b6fa2038a47e6907b59d3afb06b64` con la etiqueta `run_id_original_local`).
     - **`v1` `@previous`** (respaldo documentado de rollback): `run_id` `78aee2dab9374a2985facd0627a1451e` (`finalista-blend-trial027`, `64` features SGR+MIT sobre `2025-01..2026-04`).
   - **Run de selección en CV anual (`finalist` `v2`):** `1a15991cf427456b83be1f2e61181c24` (`finalista-blend-trial007`, familia `blend`: `VotingClassifier` suave `0.4739 HGB + 0.5261 LogReg` + calibración temporal de Platt `a=0.99171672`, `b=-0.11300299`, `calib_frac=0.25`, ajustado en `train+val` `2010–2021`).
   - **Commit de código en el manifiesto (`release/manifest.json` para `v2`):** `f59b1ce8dac3283bd493fa7a84731a33da9eac9d` (export y release); el entrenamiento y la evaluación ciega de `v2` corresponden al commit `58ef131c2e4398ff29f994f0957f846896997aeb`.

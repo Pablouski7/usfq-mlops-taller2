@@ -3,7 +3,7 @@
 NUNCA lee ni usa la partición `test`.
 
 Uso:
-    /home/pablo-herrera/.venvs/mlops-b/bin/python scripts/exp_m2_seasonal.py
+    python scripts/exp_m2_seasonal.py
 """
 import json
 import sys

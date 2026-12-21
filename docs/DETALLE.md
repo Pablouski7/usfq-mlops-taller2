@@ -122,7 +122,7 @@ usfq-mlops-taller2/
 ├── requirements.txt              # dependencias completas de entrenamiento/evaluación
 ├── requirements-dev.txt          # dependencias de desarrollo y pruebas
 ├── requirements-serve.txt        # 8 dependencias mínimas de inferencia (sin mlflow ni pytest)
-├── .dvc/                         # configuración DVC (remotos pandora por defecto y local)
+├── .dvc/                         # configuración DVC (remoto privado por defecto y local)
 ├── app/
 │   ├── __init__.py
 │   ├── schemas.py                # esquemas Pydantic v2 estrictos (61 features SGR-only + canton)
@@ -138,11 +138,11 @@ usfq-mlops-taller2/
 │   └── canton_features_futuro.json  # features precomputadas de 221 cantones para /predict/canton
 ├── data/                         # README.md + archivos *.dvc (datos versionados en DVC)
 ├── mlflow/
-│   ├── tracking.dvc              # store MLflow versionado en DVC (respaldo de Pandora)
-│   ├── evidence/                 # data_quality, hist_*, ext_*, api/, pandora/ y figures/
+│   ├── tracking.dvc              # store MLflow versionado en DVC (respaldo del servidor privado)
+│   ├── evidence/                 # data_quality, hist_*, ext_*, api/, servidor/ y figures/
 │   ├── export/                   # export v1 (@previous)
 │   └── export_v2/                # export v2 (@candidate) + joblib + schema + tabla futuro
-├── scripts/                      # fetch_public_sources.py, prepare_release.py, verify_tracking.py, migrate_mlflow_to_pandora.py, build_notebooks.py
+├── scripts/                      # fetch_public_sources.py, prepare_release.py, verify_tracking.py, migrate_mlflow_store.py, build_notebooks.py
 ├── src/
 │   ├── taller1/                  # paquete modular (data/features.py, gold.py, models/, train/, serve/)
 │   └── notebooks/                # 01_eda.*, 02_entrega.*, 03_taller2_entrega.*

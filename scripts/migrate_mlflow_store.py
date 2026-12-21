@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Migra experimentos, runs, modelos logueados, artefactos y Model Registry de MLflow sqlite local a un servidor HTTP.
 
-Uso en Pandora:
-    MLFLOW_TRACKING_URI=http://127.0.0.1:15000 PYTHONPATH=src python scripts/migrate_mlflow_to_pandora.py --replace-rm
+Uso en el servidor MLflow:
+    MLFLOW_TRACKING_URI=http://127.0.0.1:15000 PYTHONPATH=src python scripts/migrate_mlflow_store.py --replace-rm
 """
 from __future__ import annotations
 
@@ -223,7 +223,7 @@ def migrate(
             raise RuntimeError(
                 f"'{registered_model}' ya existe en {target_uri}; pasa --replace-rm para reemplazarlo."
             )
-        print(f"[migrate] Eliminando registered model previo '{registered_model}' (respaldo tomado en Pandora)")
+        print(f"[migrate] Eliminando registered model previo '{registered_model}' (respaldo tomado previamente)")
         client.delete_registered_model(registered_model)
     except MlflowException:
         pass
