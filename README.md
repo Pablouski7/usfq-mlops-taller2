@@ -88,7 +88,7 @@ Desglose por región en `test`: Amazonía `0.2739`, Sierra `0.2462`, Costa `0.04
 
 ### Desglose estacional, análisis de mejoras M2 y test ciego
 
-> **Nota metodológica honesta:** Las hipótesis de mejora estacional evaluadas a continuación se motivaron al observar la caída de calibración en época seca del `test` viejo (`2026-05`..`2026-08`). Para evitar fuga o sobreajuste al conjunto ya visto, **toda decisión (features, calibración, mantener `v1` frente a variantes `v2`) se tomó exclusivamente con la CV temporal de `train+val` y la regla pareada por folds**; la verificación real e independiente corresponde al test ciego (`2026-09`..`2026-12`).
+> **Nota metodológica honesta:** Las hipótesis de mejora estacional evaluadas a continuación se motivaron al observar la caída de calibración en época seca del `test` viejo (`2026-05`..`2026-08`). Para evitar fuga o sobreajuste al conjunto ya visto, **toda decisión (features, calibración, mantener `v1` frente a variantes `v2`) se tomó exclusivamente con la CV temporal de `train+val` y la regla pareada por folds**; la ventana ciega prevista (`2026-09`..`2026-12`) no llegó a estar disponible (ver abajo), por lo que la verificación independiente se hizo después con el test ciego multianual `2022–2023` de `v2`.
 
 #### Desglose por estación y región de `v1` ([`mlflow/evidence/season_breakdown.md`](mlflow/evidence/season_breakdown.md), [`mlflow/evidence/figures/season_breakdown.png`](mlflow/evidence/figures/season_breakdown.png))
 
@@ -115,7 +115,7 @@ Definición de estación (`gold.py`): `lluviosa` si el mes ISO ∈ `{1, 2, 3, 4,
 | `(iv)` Pesos estacionales (`w_seca=1.5`) + Platt estacional | 64 | 0.3754 ± 0.1028 | `-0.0066 ± 0.0078` | 1/4 | No | 0.6464 | 0.0489 | 0.1756 |
 
 - **Verificación de etiqueta:** se comprobó que `0` de los `3159` eventos viales SGR (`categoriadelavia` no nula) corresponden a `Incendio Forestal`; la etiqueta `y_afectacion` no incluye incendios.
-- **Decisión (`v1` se mantiene):** ninguna variante superó a `v1` bajo la regla pareada (`delta_ap_mean >= 1.0 × delta_ap_std_pareada`), por lo que no se activó búsqueda Optuna adicional ni se creó `v2`; `v1` permanece congelado como `afectacion-vial-canton-semana` `v1` `@candidate` ([`mlflow/evidence/m2_decision.json`](mlflow/evidence/m2_decision.json)).
+- **Decisión de la fase M2 (`v1` se mantuvo):** ninguna variante superó a `v1` bajo la regla pareada (`delta_ap_mean >= 1.0 × delta_ap_std_pareada`), por lo que en esa fase no se activó búsqueda Optuna adicional y `v1` siguió como `@candidate` ([`mlflow/evidence/m2_decision.json`](mlflow/evidence/m2_decision.json)). Después, en la fase M3, `v1` fue reemplazado por `v2` (entrenado con la serie histórica SGR `2010–2023` y validado en un test ciego real) y quedó como `@previous`.
 
 #### Estado de la ventana septiembre–diciembre 2026 (`EVENT_ADV_HOST`)
 
@@ -173,6 +173,17 @@ Los directorios `data/bronze/`, `data/silver/`, `data/gold/` y `mlflow/tracking/
 ### Servidor oficial de MLflow en Pandora y auditoría del tracking
 
 El tracking y el Model Registry oficiales viven en el servidor MLflow de **Pandora** (`~/Projects/usfq-mlops/state/tracking`, servido por el contenedor `usfq-mlops-mlflow-1` en `127.0.0.1:15000`), al que se accede directamente desde Pandora o por túnel SSH desde Leviatán. El store local `mlflow/tracking/` se conserva además como respaldo portátil versionado en DVC (`scripts/migrate_mlflow_to_pandora.py`).
+
+**Correspondencia de `run_id` tras la migración:** la migración a Pandora recrea los runs, por lo que el servidor asigna IDs nuevos. El manifiesto, la API y esta documentación usan el `run_id` original (el que quedó grabado en el artefacto); en el servidor de Pandora cada run y cada versión registrada llevan la etiqueta `run_id_original_local` que los enlaza:
+
+| Versión | Alias | `run_id` original (manifiesto, API, store DVC) | `run_id` en MLflow Pandora (exp.) |
+|---|---|---|---|
+| `v2` | `@candidate` | `70a4ccd3ed7b461c8128651649b5bb17` | `415b6fa2038a47e6907b59d3afb06b64` (exp. `6`, `taller2-historico-2010-2023`) |
+| `v1` | `@previous` | `78aee2dab9374a2985facd0627a1451e` | `738183ffeba84113a48b9a17fc9cff9e` (exp. `5`, `taller1-entrega-panel`) |
+
+Capturas del servidor de Pandora (2026-12-20): [registro con aliases](mlflow/evidence/figures/mlflow_ui_registered_model.png), [versión 2](mlflow/evidence/figures/mlflow_ui_model_v2.png), [runs de `v2`](mlflow/evidence/figures/mlflow_ui_runs_list_v2.png) y [runs de `v1`](mlflow/evidence/figures/mlflow_ui_runs_list.png).
+
+**Acceso del docente a los artefactos:** el servidor MLflow y el remoto DVC están en un host privado (Pandora, por VPN) y no se exponen a internet, porque las fuentes no declaran licencia y el repositorio no redistribuye datos crudos. Lo que el docente puede revisar sin credenciales está en Git: el release completo ([`release/`](release/), con modelo, manifiesto y hashes), los descriptores `.dvc` con los MD5 de cada versión de datos, las evidencias de MLflow (CSV, JSON y capturas) y el script [`scripts/fetch_public_sources.py`](scripts/fetch_public_sources.py) para regenerar los datos desde las URL oficiales y comprobar sus SHA-256. Si se requiere el store de MLflow o el remoto DVC, se comparte bajo solicitud (acceso SSH temporal o una copia en un bucket privado con lectura para la cuenta del docente). El modelo también está desplegado y accesible en el Taller 3.
 
 ```bash
 # 1. Desde Leviatán: abrir túnel SSH hacia MLflow en Pandora (omitir si ya estás en Pandora)

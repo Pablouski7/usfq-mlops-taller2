@@ -2,12 +2,12 @@
 
 - **Propietario y responsable de aprobación:** Pablo Herrera (USFQ MMIA 6024 — *Machine Learning Operations*).
 - **Finalidad y usos excluidos:**
-  - **Finalidad:** estimar semanalmente la probabilidad calibrada $P(y_{c,t} = 1)$ de que un cantón de Ecuador registre al menos un evento vial en la Secretaría de Gestión de Riesgos (SGR) o en el Ministerio de Infraestructura y Transporte (MIT) durante la semana ISO *t*, usando únicamente información observada hasta *t*-1, con el objetivo de priorizar los cantones de mayor riesgo para vigilancia preventiva.
+  - **Finalidad:** estimar semanalmente la probabilidad calibrada $P(y_{c,t} = 1)$ de que un cantón de Ecuador registre al menos un evento con afectación vial en la Secretaría de Gestión de Riesgos (SGR) durante la semana ISO *t* (etiqueta `y_vial_sgr` en `v2`; `v1` usaba además eventos del Ministerio de Infraestructura y Transporte, MIT), usando únicamente información observada hasta *t*-1, con el objetivo de priorizar los cantones de mayor riesgo para vigilancia preventiva.
   - **Usos excluidos:** ejercicio académico de MLOps; no es una herramienta operativa de alerta temprana, no sustituye criterios técnicos de ingeniería ni debe usarse para despacho automático de recursos, decisiones de emergencia o cierres viales reales.
 
 - **Versión Registry, run, commit, hash del dataset y del modelo:**
   - **Modelo registrado en MLflow (`afectacion-vial-canton-semana`):**
-    - **`v2` `@candidate`** (modelo activo empaquetado en `release/`; registrado inicialmente como `@challenger` en M3 y promovido a `@candidate`): `run_id` `70a4ccd3ed7b461c8128651649b5bb17` (`final-hist-finalista-blend-trial007`, tags `data=sgr_hist_2010_2023`, `label=y_vial_sgr`).
+    - **`v2` `@candidate`** (modelo activo empaquetado en `release/`; registrado inicialmente como `@challenger` en M3 y promovido a `@candidate`): `run_id` `70a4ccd3ed7b461c8128651649b5bb17` (`final-hist-finalista-blend-trial007`, tags `data=sgr_hist_2010_2023`, `label=y_vial_sgr`; en el servidor MLflow de Pandora, tras la migración, corresponde al run `415b6fa2038a47e6907b59d3afb06b64` con la etiqueta `run_id_original_local`).
     - **`v1` `@previous`** (respaldo documentado de rollback): `run_id` `78aee2dab9374a2985facd0627a1451e` (`finalista-blend-trial027`, `64` features SGR+MIT sobre `2025-01..2026-04`).
   - **Run de selección en CV anual (`finalist` `v2`):** `1a15991cf427456b83be1f2e61181c24` (`finalista-blend-trial007`, familia `blend`: `VotingClassifier` suave `0.4739 HGB + 0.5261 LogReg` + calibración temporal de Platt `a=0.99171672`, `b=-0.11300299`, `calib_frac=0.25`, ajustado en `train+val` `2010–2021`).
   - **Commit de código en el manifiesto (`release/manifest.json` para `v2`):** `58ef131c2e4398ff29f994f0957f846896997aeb`.
@@ -27,8 +27,8 @@
   - **Población:** en `v2`, `221` cantones oficiales × `730` semanas ISO (`161330` filas: `train 2010–2019 = 115141`, `val 2020–2021 = 23205`, `test ciego 2022–2023 = 22984`) más panel externo `2025–2026` (`19448` filas: `87` semanas de test externo + `221` filas `futuro` al `2026-08-31`).
   - **Limitaciones:** (1) `y=0` indica ausencia de registro en SGR/MIT, no ausencia física de afectación vial; (2) **hueco de `2024`**: ninguna fuente cubre 2024, por lo que `2025–2026` parte con historia propia desde `2024-12-30` sin cruzar 2024; (3) **cambios de registro**: saltos de cobertura en `2012` (`1575 → 3653` únicos) y `2023` (`5430 → 9064`), además de incendios forestales en `2026-07..08`; (4) **diferencia de definición**: en `2010–2023` `y_vial_sgr` usa `(m_vias_afectadas > 0) | cat_via_orden | via_alterna_informada` (porque `CATEGORIA DE VIA` venía en `0` en >5 700 registros con metros > 0) y no incluye MIT (inexistente antes de 2025), mientras en `2025–2026` `categoriadelavia.notna()` concuerda al 100 % con esa fórmula; (5) **cantones posteriores a 2010**: `La Concordia` está homologado a `2302` desde 2010, las 3 Zonas No Delimitadas pasan por `cod_canton_declarado`, y `Sevilla Don Bosco` (creado en 2024) cae dentro de `Morona`.
 
-- **Métricas de validación CV (`train+val`, 4 folds temporales) y test reservado:**
-  El candidato se seleccionó **exclusivamente** por CV temporal de 4 folds sobre `train+val` usando el criterio de diferencia pareada por fold (`delta_ap_mean=0.0116 > umbral_empate=0.0051`, sin empate):
+- **Histórico `v1` (`@previous`): métricas de validación CV (`train+val`, 4 folds temporales) y test reservado.** Esta sección documenta la primera versión, hoy reemplazada por `v2` (ver *Evaluación Fase M3* más abajo).
+  `v1` se seleccionó **exclusivamente** por CV temporal de 4 folds sobre `train+val` usando el criterio de diferencia pareada por fold (`delta_ap_mean=0.0116 > umbral_empate=0.0051`, sin empate):
 
   | Modelo (CV temporal 4 folds) | #Feat | CV-AP ± std | CV ROC-AUC | CV LogLoss | CV Brier | OOF O/E | OOF slope | OOF ECE |
   |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -59,7 +59,7 @@
 
   **Experimentos estacionales M2 y estado del test ciego (`mlflow/evidence/m2_experiments.csv`, `mlflow/evidence/m2_decision.json`, `mlflow/evidence/blind_fetch_log.json`):**
   - *Nota metodológica honesta:* las variantes estacionales (Platt por estación, exclusión de incendios en `nov_*`, interacciones estación/lluvia × región en `LogReg` y pesos estacionales) se motivaron al observar la descalibración en época seca del `test` viejo, pero se evaluaron **exclusivamente** en CV temporal de `train+val` con la regla pareada.
-  - Ninguna variante superó a `v1` bajo el criterio pareado (`07_iii_lr_estacion_x_region` obtuvo `delta=+0.0011 ± 0.0012`, por debajo de `1.0 × std_diff`), y se verificó que `0/3159` eventos viales SGR en `silver` son incendios forestales. Por tanto, `v1` permanece congelado como `@candidate`.
+  - Ninguna variante superó a `v1` bajo el criterio pareado (`07_iii_lr_estacion_x_region` obtuvo `delta=+0.0011 ± 0.0012`, por debajo de `1.0 × std_diff`), y se verificó que `0/3159` eventos viales SGR en `silver` son incendios forestales. Por tanto, en la fase M2 `v1` se mantuvo como `@candidate`; en la fase M3 fue reemplazado por `v2` y pasó a `@previous`.
   - El intento de evaluación en ventana ciega septiembre–diciembre 2026 quedó **NO DISPONIBLE**: por un lado, la descarga de `EVENT_ADV_HOST` del `2026-12-05` ya mostraba que la capa solo contenía eventos entre `2025-01-01` y `2026-09-01` (con un único evento en septiembre); por otro, desde el `2026-12-18` `sgrportal.gestionderiesgos.gob.ec` falló por *timeout* TCP en 14 reintentos durante 3 h (`01:53–04:53 ECT`). No se sustituyó la etiqueta por solo MIT.
 
 - **Evaluación Fase M3 (`v2` `@candidate`, SGR `2010–2023` + test externo `2025–2026` SGR-only):**
@@ -70,7 +70,7 @@
 
 - **Riesgos de sesgo, privacidad y errores de decisión:**
   - **Sesgo de registro y geocodificación:** 396 registros SGR presentan discrepancia entre nombre reportado y polígono, y 2 registros (`OLMEDO`) quedan sin emparejar; 13 eventos MIT carecen de coordenadas. Los cantones rurales con menor reporte en SGR/MIT pueden aparecer artificialmente con riesgo bajo.
-  - **Brecha regional y estacionalidad:** la Costa presenta baja densidad de eventos en mayo–agosto (`0.75 %`), y los incendios forestales en época seca distorsionaban el conteo bruto no vial; las features `F1` (`morf_nov_sum4`, `inc_sum4`) y `F3` (estacionalidad regional de 1 armónico) mitigan parcialmente este sesgo, pero el `O/E = 0.5827` en `test` muestra sobreestimación residual tras entrenar incluyendo un bloque húmedo (`val`).
+  - **Brecha regional y estacionalidad:** la Costa presenta baja densidad de eventos en mayo–agosto (`0.75 %`), y los incendios forestales en época seca distorsionaban el conteo bruto no vial; las features `F1` (`morf_nov_sum4`, `inc_sum4`) y `F3` (estacionalidad regional de 1 armónico) mitigan parcialmente este sesgo, En `v1` el `O/E = 0.5827` en `test` mostraba sobreestimación tras entrenar con un bloque húmedo (`val`). En `v2` la calibración global es buena (`O/E = 1.0812` en el test ciego y `0.9388` en el externo), pero en época seca del test externo persiste sobreestimación (`O/E = 0.6320`), así que en esos meses las probabilidades deben leerse como ranking.
   - **Privacidad:** el servicio de inferencia solo acepta features numéricas agregadas y categorías de provincia/región o el identificador cantonal sobre la tabla precomputada `canton_features_futuro.json`; nunca ingesta el crudo MIT.
   - **Errores de decisión:** los falsos negativos pueden omitir vigilancia en cantones con eventos no reportados a tiempo; los falsos positivos desperdician inspección preventiva. Por ello la salida debe usarse como ranking indicativo (`p@10`) y no como umbral binario automático.
 

@@ -121,7 +121,7 @@ pytest tests/test_bronze.py tests/test_data_layers.py tests/test_gold.py -q
 
 ## 5. Serie histórica SGR 2010–2023 y panel externo SGR-only (`feat/historico-2010-2023`)
 
-Para la Fase M3 (`v2` `@challenger`) se incorporan, versionados igualmente en `data/bronze.dvc`, `data/silver.dvc` y `data/gold.dvc`:
+Para la Fase M3 (`v2`, hoy `@candidate`; registrado primero como `@challenger`) se incorporan, versionados igualmente en `data/bronze.dvc`, `data/silver.dvc` y `data/gold.dvc`:
 
 | Capa | Archivo | SHA-256 / descripción |
 |---|---|---|
